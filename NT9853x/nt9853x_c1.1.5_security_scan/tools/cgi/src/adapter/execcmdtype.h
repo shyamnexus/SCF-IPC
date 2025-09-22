@@ -1,0 +1,63 @@
+#ifndef EXECCMDTYPE_H
+#define EXECCMDTYPE_H
+
+enum ExecMainCmdType {
+    EMCT_QuickCmd,
+    EMCT_SlowCmd
+};
+
+enum ExecSubCmdType {
+    ESCT_Test,
+    ESCT_GetDeviceInfo,
+    ESCT_GetLiveCapabilitiesEx,
+    ESCT_StartLiveStreamEx,
+    ESCT_GetPlaybackCapabilities,
+    ESCT_GetChannelNames,
+    ESCT_GetChannelName,
+    ESCT_GetStorageInfo,
+    ESCT_GetCameraCapability,
+    ESCT_GetVideoFormatPreset,
+    ESCT_GetChannelsCapabilities,
+    ESCT_StartPlayback,
+    ESCT_QueryEventListByNumber,
+    ESCT_QueryEventCalendar,
+    ESCT_GetChannelInfo,
+    ESCT_StartEventDownloadwithURL,
+    ESCT_SetEventRecordingTriggers,
+    ESCT_GetEventRecordingTriggers,
+    ESCT_EnableAllLocalRecording,
+    ESCT_IsAllLocalRecordingEnabled,
+    ESCT_GetName,
+    ESCT_SetName,
+    ESCT_Reboot,
+    ESCT_GetTunnelServerPorts,
+    ESCT_UpgradeFirmware,
+    ESCT_WriteFirmware,
+    ESCT_SetChannelName,
+    ESCT_EnableAlarmOutput,
+    ESCT_IsAlarmOutputEnabled,
+    ESCT_SetPushNotificationTriggers,
+    ESCT_CheckFirmwareUpgradeStatus,
+    ESCT_UpgradeChannelFirmware,
+    ESCT_CheckChannelUpgradeStatus,
+    ESCT_EnablePushNotifications,
+    ESCT_FormatStorage,
+    ESCT_QueryStorageList,
+    ESCT_PanTiltStep,
+    ESCT_ZoomStep,  
+    ESCT_AddEventRecordingTriggers, 
+    ESCT_RemoveEventRecordingTriggers, 
+    ESCT_AddPushNotificationTriggers, 
+    ESCT_RemovePushNotificationTriggers,  
+	ESCT_SetVideoFormatPreset,
+    ESCT_IsPushNotificationEnabled,
+    ESCT_AddPushNotificationService,  
+    ESCT_StartSpeaker,
+	ESCT_GetAllSettings,
+	ESCT_StartZoomIn,
+    ESCT_StartZoomOut,
+    ESCT_StopZoomInOut,
+    ESCT_QueryEventList,
+};
+
+#endif // EXECCMDTYPE_H

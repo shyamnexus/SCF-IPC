@@ -1,0 +1,312 @@
+
+RELEASE_DIR := $(IPC_PATH)/main/release
+ATTACH_RELEASE_DIR := $(IPC_PATH)/main/attach_release
+
+ifneq (, $(filter $(CHIP_TYPE),CHIP_SC335X_16M))
+    TARGET_LIBS := $(335X_DIR)
+else
+    TARGET_LIBS := $(RELEASE_DIR)
+endif
+
+ifeq (,$(wildcard $(TARGET_LIBS)/lib))
+    $(shell mkdir -p $(TARGET_LIBS)/lib)
+endif
+
+ifneq (,$(wildcard $(OPENSOURCE_COMPONENT_ZLIB_PATH)/$(OSC_ZLIB)/libs/$(LIB_TYPE)/libz.so))
+    $(shell cp $(OPENSOURCE_COMPONENT_ZLIB_PATH)/$(OSC_ZLIB)/libs/$(LIB_TYPE)/libz.so $(TARGET_LIBS)/lib)
+endif
+
+ifeq ($(SUPPORT_ZBAR_QRCODE), y)
+    ifneq (,$(wildcard $(OPENSOURCE_COMPONENT_ZBAR_PATH)/$(OSC_ZBAR)/lib/$(LIB_TYPE)/libzbar.so))
+        $(shell cp $(OPENSOURCE_COMPONENT_ZBAR_PATH)/$(OSC_ZBAR)/lib/$(LIB_TYPE)/libzbar.so $(TARGET_LIBS)/lib/libzbar.so.0)
+    endif
+endif
+
+ifneq (,$(wildcard $(RSLIB_RSTOOL_DIR)/lib/$(LIB_TYPE)/libsgtool_freetype-2.7.so))
+    $(shell cp $(RSLIB_RSTOOL_DIR)/lib/$(LIB_TYPE)/libsgtool_freetype-2.7.so $(TARGET_LIBS)/lib)
+endif
+
+ifneq (,$(wildcard $(OPENSOURCE_COMPONENT_FREETYPE_PATH)/$(OSC_FREETYPE)/libs/$(LIB_TYPE)/libfreetype.so))
+    $(shell cp $(OPENSOURCE_COMPONENT_FREETYPE_PATH)/$(OSC_FREETYPE)/libs/$(LIB_TYPE)/libfreetype.so $(TARGET_LIBS)/lib)
+endif
+
+ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98525_DOME CHIP_NT98528_DOME CHIP_NT98529_M512M_DOME CHIP_NT98529_DOME CHIP_SC379G_128M_DOME CHIP_SC379G_128M))
+    ifneq (,$(wildcard $(SOURCE_RSFOCUS_SO)))
+        $(shell cp $(SOURCE_RSFOCUS_SO) $(TARGET_LIBS)/lib)
+    endif
+endif
+
+ifeq (,$(wildcard $(RELEASE_DIR)/autofocus))
+    $(shell mkdir -p $(RELEASE_DIR)/autofocus)
+endif
+
+ifneq (, $(filter $(CPU_TYPE), Hi3516Ev300 Hi3516Cv500 Hi3516Dv300 Hi3519Av100 SSC339G SSC369G NT98525 NT98528 NT98529 NT98538 NT98539 AX620 SSC379G NT98566))
+    ifneq (, $(filter $(CHIP_TYPE), CHIP_SC30KD_64M))
+        SOURCE_TTF := $(TTT_FONTS_DIR)/yahei_arial_gothic_unicode[no-cjk].ttf
+    else
+        SOURCE_TTF := $(TTT_FONTS_DIR)/yahei_arial_gothic_unicode[full]_32M.ttf
+    endif
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_HI3519_32M))
+    SOURCE_TTF := $(TTT_FONTS_DIR)/yahei_arial_gothic_unicode[full]_32M.ttf
+else ifneq (, $(filter $(CPU_TYPE), MSC3XX SSC335X SSC329Q Hi3516Ev200 SSC327DE CHIP_NT98566_F16M))
+    SOURCE_TTF := $(TTT_FONTS_DIR)/yahei_arial_gothic_unicode[no-cjk].ttf
+else
+    SOURCE_TTF := $(TTT_FONTS_DIR)/yahei_arial_gothic_unicode[en-chs].ttf
+endif
+ifneq (, $(filter $(CHIP_TYPE),CHIP_SC335X_16M ))
+    TARGET_TTF := $(335X_DIR)/font
+else ifeq ($(SUPPORT_IMAGES_DOUBLE_BACKUP), y)
+    TARGET_TTF := $(ATTACH_RELEASE_DIR)/font
+else
+    TARGET_TTF := $(RELEASE_DIR)/font
+endif
+
+ifeq (,$(wildcard $(TARGET_TTF)))
+    $(shell mkdir -p $(TARGET_TTF))
+    $(shell cp $(SOURCE_TTF) $(TARGET_TTF)/yahei_arial_gothic_unicode.ttf)
+endif
+
+ifneq (, $(filter $(CHIP_TYPE), CHIP_SC339G_128M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC339G_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC369G_128M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC369G_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC379G_128M CHIP_SC379G_128M_DOME))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC379G_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC379G_THERMAL))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC379G_THERMAL_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC338Q_64M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC338Q_64M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC338G_128M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC338G_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC329Q_128M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC329Q_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC30KQ_128M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC339G_128M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_SC30KD_64M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/SC30KD_64M
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98529 CHIP_NT98529_M512M CHIP_NT98529_M512M_DOME CHIP_NT98529_DOME))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98529
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98528 CHIP_NT98528_DOME))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98528
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98528_THERMAL))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98528_THERMAL
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98525 CHIP_NT98525_DOME))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98525
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_AX620))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/AX620
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98566))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98566
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98566_F16M))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98566
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98566_F64M_LOREX))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT98566
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98538 CHIP_NT98539 CHIP_NT98539_E8G))
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/NT9853X
+else
+    SOURCE_INT_FILE := $(RSLIB_INTELLIGENT_DIR)/intelligent_file/non-existent
+endif
+
+ifeq ($(SUPPORT_IMAGES_DOUBLE_BACKUP), y)
+    TARGET_INT_FILE := $(ATTACH_RELEASE_DIR)/intelligent_file
+else
+    TARGET_INT_FILE := $(RELEASE_DIR)/intelligent_file
+endif
+
+ifeq ($(wildcard $(SOURCE_INT_FILE)),)
+    $(error SOURCE_INT_FILE is not a directory or does not exist)
+else
+    ifeq ($(wildcard $(TARGET_INT_FILE)),)
+        $(shell mkdir -p $(TARGET_INT_FILE))
+    else
+        $(shell rm -rf $(TARGET_INT_FILE)/*)
+    endif
+
+    $(shell cp -r $(SOURCE_INT_FILE)/* $(TARGET_INT_FILE)/)
+
+ 
+    ifeq ($(CHIP_TYPE), CHIP_NT98538)
+        $(shell rm -rf $(shell find $(TARGET_INT_FILE) -type f | grep -E "fisheye"))
+        $(shell rm -rf $(shell find $(TARGET_INT_FILE) -type f | grep -E "yolov8s_world"))
+        $(shell rm -rf $(shell find $(TARGET_INT_FILE) -type f | grep -E "txtFeats"))
+    endif
+endif
+
+ifeq ($(CONFIG_NETWORK_SNMP_SUPPORT), y)
+    SOURCE_NET_SNMP := $(OPENSOURCE_COMPONENT_SNMP_PATH)/$(OSC_SNMP)/secureye/bin/$(LIB_TYPE)
+else
+    SOURCE_NET_SNMP := $(OPENSOURCE_COMPONENT_SNMP_PATH)/$(OSC_SNMP)/secureye/bin/$(LIB_TYPE)/non-existent
+endif
+TARGET_NET_PATH := $(RELEASE_DIR)/
+
+ifneq (,$(wildcard $(TARGET_NET_PATH)))
+    $(shell cp $(SOURCE_NET_SNMP)/* $(TARGET_NET_PATH))
+    $(shell cp -rfa $(OPENSOURCE_COMPONENT_SNMP_PATH)/$(OSC_SNMP)/secureye/mibs $(TARGET_NET_PATH))
+endif
+
+ifeq (, $(filter $(CHIP_TYPE), CHIP_CH226 CHIP_CH256 CHIP_SC335X_16M CHIP_NT98566_F16M CHIP_NT98566_F64M_LOREX))
+    SOURCE_NET_IPTABLES := $(OPENSOURCE_COMPONENT_IPTABLE_PATH)/$(OSC_IPTABLE)/$(LIB_TYPE)
+else
+    SOURCE_NET_IPTABLES := $(OPENSOURCE_COMPONENT_IPTABLE_PATH)/$(OSC_IPTABLE)/$(LIB_TYPE)/non-existent
+endif
+
+ifneq (,$(wildcard $(SOURCE_NET_IPTABLES)))
+    $(shell cp $(SOURCE_NET_IPTABLES)/* $(TARGET_NET_PATH))
+endif
+
+ifeq ($(CONFIG_RS_P2P_SUPPORT)_$(CONFIG_RSP2P_PROCESS_MODE_SUPPORT), y_n)
+    SOURCE_CORELIB_RSP2P := $(RSP2P_DIR)/$(LIB_TYPE)
+else
+    SOURCE_CORELIB_RSP2P := $(RSP2P_DIR)/non-existent
+endif
+
+ifeq (,$(wildcard $(SOURCE_CORELIB_RSP2P)))
+    $(shell cp -f $(SOURCE_CORELIB_RSP2P)/Agent $(TARGET_NET_PATH))
+endif
+
+ifeq ($(CONFIG_NEED_FFMPEG_SO), y)
+    ifeq ($(CONFIG_DEVICE_AAC_HANDLE_SUPPORT), y)
+        SOURCE_FFMPEG_LIB := $(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)/libs/$(LIB_TYPE)
+    else
+        SOURCE_FFMPEG_LIB := $(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)/libs_tailor/$(LIB_TYPE)
+    endif
+else
+    SOURCE_FFMPEG_LIB := $(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)/libs/$(LIB_TYPE)/non-existent
+endif
+
+ifeq ($(wildcard $(SOURCE_FFMPEG_LIB)),)
+    $(error SOURCE_FFMPEG_LIB is not a directory or does not exist)
+else
+    $(shell cp -rfa $(SOURCE_FFMPEG_LIB)/* $(TARGET_LIBS)/lib)
+    $(shell cd $(TARGET_LIBS)/lib && \
+    if [ ! -e libmp3lame.so.0 ]; then \
+        ln -s libmp3lame.so libmp3lame.so.0; \
+        ln -s libavformat_$(OSC_OPENSLL).so libavformat.so.61; \
+        ln -s libavcodec_$(OSC_OPENSLL).so libavcodec.so.61; \
+        ln -s libavutil_$(OSC_OPENSLL).so libavutil.so.59; \
+        ln -s libswresample_$(OSC_OPENSLL).so libswresample.so.5; \
+    fi)
+endif
+
+ifneq (, $(filter $(CPU_TYPE), SSC335X))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC335/mtr_ms41908m.ko
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCSC335/cfg/mtr_an41908_ms335.cfg
+else ifneq (, $(filter $(CPU_TYPE), SSC327DE))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC327/mtr_ms41908m.ko
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCSC327/cfg/mtr_an41908_ms327.cfg
+else ifneq (, $(filter $(CPU_TYPE), SSC339G))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC339/mtr_ms41908m_ms339.ko
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCSC339/cfg/mtr_an41908_ms339.cfg
+else ifneq (, $(filter $(CPU_TYPE), SSC369G))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC369/mtr_ms41908m_0.ko
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC369/mtr_ms41908m_1.ko
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC369/mtr_ms41908m_2.ko
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC369/mtr_ms41908m_3.ko
+else ifneq (, $(filter $(CPU_TYPE), SSC379G))
+    ifeq ($(CHIP_TYPE), CHIP_SC379G_128M_DOME)
+        SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCSC379/cfg/mtr_an41968_ssc379g.cfg
+        SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC379/mtr_ms41968m_ssc379g.ko
+        SOURCE_DOME_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCSC379/cfg/mtr_an41968_ssc379g_af.cfg
+        SOURCE_PTZ_KO := $(DRIVERLIB_DIR)/ptz/IPCSSC379G/mtr_an41968_ssc379g_ptz.ko
+        SOURCE_PTZ_CFG := $(DRIVERLIB_DIR)/ptz/IPCSSC379G/cfg/mtr_an41968_ssc379g_ptz.cfg
+        SOURCE_RSFOCUS_SO := $(RSLIB_ZOOMFOCUS_DIR)/librsfocus/lib/lib_gnueabihf-11.1.0/librsfocus.so
+        SOURCE_TP2803_KO := $(DRIVERLIB_DIR)/tp2803/IPCSSC379G/gpioi2c_tp2803.ko
+    else
+        SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCSC379/cfg/mtr_an41908_ssc379g.cfg
+        SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCSC379/mtr_ms41908m_ssc379g.ko
+        SOURCE_RSFOCUS_SO := $(RSLIB_ZOOMFOCUS_DIR)/librsfocus/lib/lib_gnueabihf-11.1.0/librsfocus.so
+    endif
+else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCNT9853X/mtr_ms41908m_ns02302.ko
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCNT9853X/cfg/mtr_an41908_ns02302.cfg
+else ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCNT9852X/mtr_ms41908m_novatek.ko
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCNT9852X/cfg/mtr_an41908_novatek_df.cfg
+
+    ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98525_DOME CHIP_NT98528_DOME CHIP_NT98529_M512M_DOME CHIP_NT98529_DOME))
+        SOURCE_DOME_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCNT9852X/cfg/mtr_an41908_novatek_af.cfg
+        SOURCE_PTZ_KO := $(DRIVERLIB_DIR)/ptz/IPCNT9852X/mtr_ms41908m_novatek_ptz.ko
+        SOURCE_PTZ_CFG := $(DRIVERLIB_DIR)/ptz/IPCNT9852X/cfg/mtr_an41908_novatek_ptz.cfg
+        SOURCE_TP2803_KO := $(DRIVERLIB_DIR)/tp2803/IPCNT9852X/gpioi2c_tp2803.ko
+        SOURCE_RSFOCUS_SO := $(RSLIB_ZOOMFOCUS_DIR)/librsfocus/lib/lib_nt-ca9/librsfocus.so
+    endif
+else ifneq (, $(filter $(CPU_TYPE), AX620))
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/IPCAX620A/mtr_ms41908m_ax620a.ko
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/IPCAX620A/cfg/mtr_an41908_axera_af.cfg
+else
+    SOURCE_DF_KO := $(DRIVERLIB_DIR)/zoom_focus/non-existent
+    SOURCE_DF_CFG := $(DRIVERLIB_DIR)/zoom_focus/non-existent
+endif
+
+ifneq (,$(wildcard $(SOURCE_DF_KO)))
+    $(shell cp $(SOURCE_DF_KO) $(RELEASE_DIR)/autofocus)
+endif
+
+ifneq (,$(wildcard $(SOURCE_DF_CFG)))
+    $(shell cp $(SOURCE_DF_CFG) $(RELEASE_DIR)/autofocus)
+endif
+
+ifeq ($(CONFIG_DEVICE_RSDOME_SUPPORT), y)
+    ifneq (,$(wildcard $(SOURCE_DOME_CFG)))
+        $(shell cp $(SOURCE_DOME_CFG) $(RELEASE_DIR)/autofocus)
+    endif
+
+    ifneq (,$(wildcard $(SOURCE_PTZ_KO)))
+        $(shell cp $(SOURCE_PTZ_KO) $(RELEASE_DIR)/autofocus)
+    endif
+
+    ifneq (,$(wildcard $(SOURCE_PTZ_CFG)))
+        $(shell cp $(SOURCE_PTZ_CFG) $(RELEASE_DIR)/autofocus)
+    endif
+
+    ifneq (,$(wildcard $(SOURCE_TP2803_KO)))
+        $(shell cp $(SOURCE_TP2803_KO) $(RELEASE_DIR)/autofocus)
+    endif
+endif
+
+ifneq (, $(filter $(CPU_TYPE), SSC335X))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCSC335/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), SSC327DE))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCSC327/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), SSC339G))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCSC339/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCNT9852X/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCNT9853X/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), NT98566))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCNT9856X/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), AX620))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCAX620A/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), SSC379G))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCSC379G/consolelog.ko
+else ifneq (, $(filter $(CPU_TYPE), SSC369G))
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/IPCSC369/consolelog.ko
+else
+    SOURCE_CONSOLELOG := $(DRIVERLIB_DIR)/consolelog/non-existent
+endif
+
+ifneq (,$(wildcard $(SOURCE_CONSOLELOG)))
+    $(shell cp $(SOURCE_CONSOLELOG) $(RELEASE_DIR))
+endif
+
+ifneq (, $(filter $(CHIP_TYPE), CHIP_SC379G_128M))
+    SOURCE_WIEGAND_KO := $(DRIVERLIB_DIR)/wiegand/IPCSC379/wiegand_send.ko
+else
+    SOURCE_WIEGAND_KO := $(DRIVERLIB_DIR)/wiegand/non-existent
+endif
+
+ifneq (,$(wildcard $(SOURCE_WIEGAND_KO)))
+    $(shell cp $(SOURCE_WIEGAND_KO) $(RELEASE_DIR)/autofocus)
+endif
+
+ifeq ($(CONFIG_DEVICE_FLASHNAND_SUPPORT), y)
+    $(shell cp $(UPGRADE_APP_DIR)/common_app/$(LIB_TYPE)/nand/app $(RELEASE_DIR))
+else ifeq ($(CONFIG_DEVICE_FLASHEMMC_SUPPORT), y)
+    $(shell cp $(UPGRADE_APP_DIR)/common_app/$(LIB_TYPE)/emmc/app $(RELEASE_DIR))
+else
+    $(shell cp $(UPGRADE_APP_DIR)/common_app/$(LIB_TYPE)/nor/app $(RELEASE_DIR))
+endif
+    $(shell cp $(UPGRADE_APP_DIR)/config/app.sh $(RELEASE_DIR))
+ifeq ($(CHIP_TYPE), CHIP_NT98539_E8G)
+    $(shell cp $(DRIVERLIB_DIR)/led_rgb/IPCNT9853X/led_rgb.ko $(RELEASE_DIR))
+endif

@@ -1,0 +1,4 @@
+.obj/localsocketserver.o .obj/localsocketserver.cppdep: src/adapter/localsocketserver.cpp \
+ src/adapter/localsocketserver.h src/adapter/abstractlocalsocket.h \
+ src/adapter/timerpool.h src/adapter/rswaitcondition.h \
+ src/adapter/rsmutex.h src/adapter/taskqueue.h

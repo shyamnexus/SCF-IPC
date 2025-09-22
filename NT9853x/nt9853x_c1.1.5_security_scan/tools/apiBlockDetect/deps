@@ -1,0 +1,2 @@
+/home/sujinxin/nfs/IPC-NEW/cloud/ipc_cloud/tools/apiBlockDetect/object/apiBlockDetect.o: /home/sujinxin/nfs/IPC-NEW/cloud/ipc_cloud/tools/apiBlockDetect/apiBlockDetect.cpp
+	@aarch64-ca53-linux-gnu-10.4.0-g++ $(o_flags)  -c -o $@ $^; echo "aarch64-ca53-linux-gnu-10.4.0-g++ -> $(notdir $@)"

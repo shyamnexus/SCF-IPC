@@ -1,0 +1,1 @@
+#include <onvif/discovery/server_impl.h>

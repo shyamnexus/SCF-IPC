@@ -1,0 +1,2 @@
+.obj/cmdparser.o .obj/cmdparser.cppdep: src/adapter/cmdparser.cpp src/adapter/cmdparser.h \
+ src/adapter/abstractlocalsocket.h src/adapter/execcmdtype.h

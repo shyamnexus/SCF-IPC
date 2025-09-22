@@ -1,0 +1,3 @@
+.obj/taskqueue.o .obj/taskqueue.cppdep: src/adapter/taskqueue.cpp src/adapter/taskqueue.h \
+ src/adapter/timerpool.h src/adapter/rswaitcondition.h \
+ src/adapter/rsmutex.h

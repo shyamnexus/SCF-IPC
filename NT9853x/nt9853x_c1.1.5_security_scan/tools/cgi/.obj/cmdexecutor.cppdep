@@ -1,0 +1,5 @@
+.obj/cmdexecutor.o .obj/cmdexecutor.cppdep: src/funcs/cmdexecutor.cpp src/funcs/cmdexecutor.h \
+ src/adapter/taskqueue.h src/adapter/cmdparser.h \
+ src/adapter/abstractlocalsocket.h src/adapter/execcmdtype.h \
+ src/adapter/timerpool.h src/adapter/rswaitcondition.h \
+ src/adapter/rsmutex.h src/adapter/taskqueue.h src/adapter/json.hpp

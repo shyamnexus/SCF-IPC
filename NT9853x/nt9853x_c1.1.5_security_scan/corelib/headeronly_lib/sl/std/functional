@@ -1,0 +1,158 @@
+#pragma once
+
+#include <cstddef>
+#include <functional>
+#include <sl/std/type_traits>
+#include <sl/std/utility>
+#include <tuple>
+
+namespace std {
+
+namespace __functional__ {
+
+template <bool, bool, bool, bool>
+struct __invoke__ {};
+
+template <>
+struct __invoke__<true, false, true, false> {
+  template <class F, class T, class... Args>
+  static auto call(F f, T&& t, Args&&... args)
+      -> decltype((std::forward<T>(t).*f)(std::forward<Args>(args)...)) {
+    return (std::forward<T>(t).*f)(std::forward<Args>(args)...);
+  }
+};
+
+template <>
+struct __invoke__<true, false, false, true> {
+  template <class F, class T, class... Args>
+  static auto call(F f, T&& t, Args&&... args)
+      -> decltype((t.get().*f)(std::forward<Args>(args)...)) {
+    return (t.get().*f)(std::forward<Args>(args)...);
+  }
+};
+
+template <>
+struct __invoke__<true, false, false, false> {
+  template <class F, class T, class... Args>
+  static auto call(F f, T&& t, Args&&... args)
+      -> decltype(((*std::forward<T>(t)).*f)(std::forward<Args>(args)...)) {
+    return ((*std::forward<T>(t)).*f)(std::forward<Args>(args)...);
+  }
+};
+
+template <>
+struct __invoke__<false, true, true, false> {
+  template <class D, class T>
+  static auto call(D d, T&& t) -> decltype(std::forward<T>(t).*d) {
+    return std::forward<T>(t).*d;
+  }
+};
+
+template <>
+struct __invoke__<false, true, false, true> {
+  template <class D, class T>
+  static auto call(D d, T&& t) -> decltype(t.get().*d) {
+    return t.get().*d;
+  }
+};
+
+template <>
+struct __invoke__<false, true, false, false> {
+  template <class D, class T>
+  static auto call(D d, T&& t) -> decltype((*std::forward<T>(t)).*d) {
+    return (*std::forward<T>(t)).*d;
+  }
+};
+
+template <class T, class Type, class T1, class... Args>
+inline auto invoke(Type T::*f, T1&& t1, Args&&... args)
+    -> decltype(std::__functional__::__invoke__<
+                std::is_member_function_pointer<decltype(f)>::value,
+                std::is_member_object_pointer<decltype(f)>::value,
+                std::is_base_of<T, std::decay_t<T1>>::value,
+                std::__is_reference_wrapper__<std::decay_t<T1>>::value>::
+                    call(f, std::forward<T1>(t1),
+                         std::forward<Args>(args)...)) {
+  return std::__functional__::__invoke__<
+      std::is_member_function_pointer<decltype(f)>::value,
+      std::is_member_object_pointer<decltype(f)>::value,
+      std::is_base_of<T, std::decay_t<T1>>::value,
+      std::__is_reference_wrapper__<std::decay_t<T1>>::value>::
+      call(f, std::forward<T1>(t1), std::forward<Args>(args)...);
+}
+
+template <class F, class... Args>
+inline auto invoke(F&& f, Args&&... args)
+    -> decltype(std::forward<F>(f)(std::forward<Args>(args)...)) {
+  return std::forward<F>(f)(std::forward<Args>(args)...);
+}
+}  // namespace __functional__
+
+#ifndef __cpp_lib_invoke
+
+#define __cpp_lib_invoke 201411L
+
+using std::__functional__::invoke;
+
+#endif
+
+#ifndef __cpp_lib_bind_front
+
+#define __cpp_lib_bind_front 201907L
+
+template <class... Args>
+class __bind_front__ {
+  using _seq = std::index_sequence_for<Args...>;
+  std::tuple<Args...> _args;
+
+  template <std::size_t... I, class Args1, class... Args2>
+  static auto _call(std::index_sequence<I...>, Args1&& args1, Args2&&... args2)
+      -> decltype(std::__functional__::invoke(
+          std::get<I>(std::forward<Args1>(args1))...,
+          std::forward<Args2>(args2)...)) {
+    return std::__functional__::invoke(
+        std::get<I>(std::forward<Args1>(args1))...,
+        std::forward<Args2>(args2)...);
+  }
+
+ public:
+  template <class... Args1>
+  explicit __bind_front__(int, Args1&&... args1)
+      : _args(std::forward<Args1>(args1)...) {}
+
+  template <class... Args2>
+  auto operator()(Args2&&... args2) & -> decltype(
+      _call(_seq{}, _args, std::forward<Args2>(args2)...)) {
+    return _call(_seq{}, _args, std::forward<Args2>(args2)...);
+  }
+
+  template <class... Args2>
+  auto operator()(Args2&&... args2) const& -> decltype(
+      _call(_seq{}, _args, std::forward<Args2>(args2)...)) {
+    return _call(_seq{}, _args, std::forward<Args2>(args2)...);
+  }
+
+  template <class... Args2>
+  auto operator()(Args2&&... args2) && -> decltype(
+      _call(_seq{}, std::move(_args), std::forward<Args2>(args2)...)) {
+    return _call(_seq{}, std::move(_args), std::forward<Args2>(args2)...);
+  }
+
+  template <class... Args2>
+  auto operator()(Args2&&... args2) const&& -> decltype(
+      _call(_seq{}, std::move(_args), std::forward<Args2>(args2)...)) {
+    return _call(_seq{}, std::move(_args), std::forward<Args2>(args2)...);
+  }
+};
+
+template <class... Args>
+inline auto bind_front(Args&&... args)
+    -> decltype(std::__bind_front__<std::decay_t<Args>...>(
+        0, std::forward<Args>(args)...)) {
+  return std::__bind_front__<std::decay_t<Args>...>(
+      0, std::forward<Args>(args)...);
+}
+
+#endif
+
+}  // namespace std

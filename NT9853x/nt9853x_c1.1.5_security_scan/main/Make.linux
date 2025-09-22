@@ -1,0 +1,89 @@
+
+OBJECTS_DIR:=$(shell pwd)/object
+DEPFILE:=$(shell pwd)/deps
+DOMEDEPFILE:=$(shell pwd)/domedeps
+
+OBJECT_FILE:=$(addprefix $(OBJECTS_DIR)/, $(addsuffix .o, $(basename $(notdir $(PROJECT_SRC)))))
+DOMEOBJECT_FILE:=$(addprefix $(OBJECTS_DIR)/, $(addsuffix .o, $(basename $(notdir $(DOMEPROJECT_SRC)))))
+
+ifeq ($(SCAN_GDB), y)  
+    SANITIZE_FLAGS:=-fsanitize=address -fno-omit-frame-pointer -static-libasan  
+else
+	SANITIZE_FLAGS:=-fstack-protector
+endif  
+
+TARGET:=$(MAIN_PATH)/release/device-app
+# target source
+#.PHONY : change clean all
+#all: $(DEPFILE) $(DOMEDEPFILE) $(TARGET)
+
+.PHONY : clean all print
+all: change $(DEPFILE) $(DOMEDEPFILE) $(TARGET)
+
+$(DEPFILE):$(PROJECT_SRC) Makefile
+	@echo "Generating new dependency file ...";
+	@echo "SANITIZE_FLAGS = $(SANITIZE_FLAGS)";
+	@-rm -f $(DEPFILE)
+	@for f in $(PROJECT_SRC); do \
+	OBJ=$(OBJECTS_DIR)/`basename $$f|sed -e 's/\.cpp/\.o/' -e 's/\.cc/\.o/' -e 's/\.c/\.o/'`; \
+          echo $$OBJ: $$f>> $(DEPFILE); \
+		  echo '	@$(CXX) $$(CFLAGS) $(SANITIZE_FLAGS) -c -fPIE -pie -o $$@ $$^; echo "[`date '+%H:%M:%S.%N'`]    $(CXX) -> <main> $$(notdir $$@)"'>> $(DEPFILE); \
+        done
+
+-include $(DEPFILE)
+
+$(DOMEDEPFILE):$(DOMEPROJECT_SRC) Makefile
+	@echo "Generating new dome dependency file ...";
+	@-rm -f $(DOMEDEPFILE)
+	@for f in $(DOMEPROJECT_SRC); do \
+	DOMEOBJ=$(OBJECTS_DIR)/`basename $$f|sed -e 's/\.cpp/\.o/' -e 's/\.c/\.o/'`; \
+          echo $$DOMEOBJ: $$f>> $(DOMEDEPFILE); \
+		  echo '	@$(CXX) $$(CFLAGS) -c -fPIE -pie -o $$@ $$^; echo "[`date '+%H:%M:%S.%N'`]    $(CXX) -> <dome> $$(notdir $$@)"'>> $(DOMEDEPFILE); \
+        done
+
+-include $(DOMEDEPFILE)
+
+$(TARGET):$(OBJECT_FILE) $(DOMEOBJECT_FILE)
+	@echo "linking all objects ..."
+	@$(CXX) $(CFLAGS) $(OBJECT_FILE) $(DOMEOBJECT_FILE) $(SANITIZE_FLAGS) -fPIC -o "$@" $(LDFLAGS); echo "[`date '+%H:%M:%S.%N'`]    $(CXX) -> <target> $(notdir $@)"
+ifneq ($(RSGDB), y)
+	@$(STRIP) $(TARGET)
+endif
+
+clean:
+	@-rm -rf $(MAIN_PATH)/release/*
+	@-rm -rf $(MAIN_PATH)/attach_release/*
+	@-rm -rf $(MAIN_PATH)/335_file/*
+	@-rm -f $(OBJECTS_DIR)/*
+	@-rm -f $(DEPFILE)
+	@-rm -f $(DOMEDEPFILE)
+change:
+	@chmod 755 -R $(MAIN_PATH)/release
+	$(warning $(shell echo -e "\033[32m compile common $(PUBLIC_COMMON_DIR) main = $(MAIN_PATH) IPCPATH = $(IPC_PATH)...\033[0m"))
+	@+make -C $(PUBLIC_COMMON_DIR) change;
+	@+make -C $(MAIN_PATH)/sensors change;
+print:
+	@echo "************************CFLAGS******************************"
+	@echo $(PRINTCFLAGS)
+	@echo "************************************************************"
+	@echo "************************LDFLAGS*****************************"
+	@echo $(PRINTLDFLAGS)
+	@echo "************************************************************"
+	@echo "*****************OPENSOURCE COMPONENT PATH******************"
+	@echo $(OPENSOURCE_COMPONENT_BOOST_PATH)/$(OSC_BOOST)
+	@echo $(OPENSOURCE_COMPONENT_CURL_PATH)/$(OSC_CURL)
+	@echo $(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)
+	@echo $(OPENSOURCE_COMPONENT_EVENT_PATH)/$(OSC_EVENT)
+	@echo $(OPENSOURCE_COMPONENT_SSH2_PATH)/$(OSC_SSH2)
+	@echo $(OPENSOURCE_COMPONENT_MXML_PATH)/$(OSC_MXML)
+	@echo $(OPENSOURCE_COMPONENT_NCNN_PATH)/$(OSC_NCNN)
+	@echo $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)
+	@echo $(OPENSOURCE_COMPONENT_OPENSSL_PATH)/$(OSC_OPENSLL)
+	@echo $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)
+	@echo $(OPENSOURCE_COMPONENT_RAPIDJSON_PATH)/$(OSC_RAPIDJSON)
+	@echo $(OPENSOURCE_COMPONENT_SQLITE_PATH)/$(OSC_SQLITE)
+	@echo $(OPENSOURCE_COMPONENT_ZLIB_PATH)/$(OSC_ZLIB)
+	@echo $(OPENSOURCE_COMPONENT_FDK_PATH)/$(OSC_FDK)
+	@echo $(OPENSOURCE_COMPONENT_FDK_PATH)/$(OSC_FDK)
+	@echo "************************************************************"
+		  

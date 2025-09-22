@@ -1,0 +1,674 @@
+#######################
+# json parameter maps #
+# #####################
+
+# key: MobileInfo	/* rspush */
+data:
+{
+
+}
+
+# key: PeeklioCfg	 
+Data:
+{
+
+}
+
+# key: AiAtndnSndEmjason	 
+Data:
+{
+	"AiAtndnSndEmjason":{
+		"SndEab":0,		 
+		"SndMode":0,	 
+		"SndWkOrDay":0,	 
+		"WkDays":0xff,	 
+		"GrpsId":0xffffffff,	/* <U32> grops max 16 */
+		
+		"SndTm":"",		/* send time "%02d:%02d:%02d" */
+		"OnDtTm":"",	/* begin time "%02d:%02d:%02d" */
+		"OffDtTm":"",	/* end time "%02d:%02d:%02d" */
+	}
+}
+
+# key: HeatMapJson	 
+Data:
+{
+	"HeatMapJson":{
+		"ChnSwitch":0,  
+		"RuleSwitch":0xff,	 
+		"RuleType":0,		/* <U8> */
+		"RuleLine":[{
+			"x1":0,
+			"y1":0,
+			"x2":0,
+			"y2":0,
+		},
+		{
+			"x1":0,
+			"y1":0,
+			"x2":0,
+			"y2":0,
+		},
+		],	/* Line_t<S32, S32, S32, S32>[8] */
+	}
+}
+
+# key: Schedule	 
+ 
+ 
+ 
+#
+ 
+ 
+#
+
+Data:
+{
+	"Schedule":[{
+			"schedule_type":"Rec_Normal",	/* value in "Rec_Normal", "Rec_Motion", "Rec_SoundDetection", ... */
+			"week":[{
+				"day":"Sun",	/* value in "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" */
+				"time":[1,1, ... ,1,1],	/* size of array is 48 */
+			},
+			{
+				"day":"Sun",	/* value in "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" */
+				"time":[1,1, ... ,1,1],	/* size of array is 48 */
+			},
+			...
+			],
+		},
+		{
+			"schedule_type":"Rec_Normal",	/* value in "Rec_Normal", "Rec_Motion", "Rec_SoundDetection", ... */
+			"week":[{
+				"day":"Sun",	/* value in "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" */
+				"time":[1,1, ... ,1,1],	/* size of array is 48 */
+			},
+			{
+				"day":"Sun",	/* value in "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" */
+				"time":[1,1, ... ,1,1],	/* size of array is 48 */
+			},
+			...
+			],
+		}
+		...
+	]
+}
+
+# key: RecoverPwd	 
+Data:
+{
+	"RecoverPwd":{
+		"useAnswer":0, 			 
+		"useEmail":0,			 
+		"useCertificate":0,		 
+		"useSuperPwd":0,		 
+		"question":[1,2,3],
+		"answer":["","",""],
+		"email":"",
+		"emailCode":"",			 
+		"certificate":"",		 
+	}
+}
+
+# key: FaceAttribute   
+Data:
+{
+	"FaceAttribute":{
+		"alarm_type":0,  
+		"latch_time":5,  
+		"record_enable":1,  
+		"post_recording":5,  
+		"send_email":0,  
+		"alarm_out":[],  
+		"ftp_picture_upload":0,  
+		"picture_to_cloud":0,  
+		"DeterrenceLinkSwitch":0,  
+	}
+}
+
+# key: OsdParam		 
+Data:
+{
+	"OsdParam":{
+		"alpha":0,				 
+		"fontSize":0,			 
+		"fontColorMode":0,		 
+		"fontColor":0,			 
+		
+		
+		
+		"param":[{
+				"type":0,				/* use OsdType_E */
+				"switch":0, 			 
+				"context":"IPC",		 
+				"imgType":0,			 
+				"imgData":"",			 
+				"pos":{
+					"x":0,
+					"y":0,
+				},
+			},
+		],
+
+	},
+}
+
+# key: AutoTestCfg   
+Data:
+{
+	"AutoTestCfg":{
+		"setup_date_time": "2020-12-11 10:53:55",
+		
+	}
+}
+
+# key: OpdParam   
+Data:
+{
+	"OpdParam":{
+		"switch":0,						 
+		"detain_time":1,				 
+		"opd_sensitive":0,				 
+		"rule_number":0,				 
+		"bike":0,				 
+		"car":0,				 
+		"motobike":0,				 
+		"bus":0,				 
+		"truck":0,				 
+		"rule_info":{					 
+			"rule_number1":{
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number2":{
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number3":{
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number4":{
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			},
+	},
+
+}
+
+# key: SvdParam		 
+Data:
+{
+	"SvdParam":{
+		"switch":0,						 
+		"human_symbol":2,				 
+		"regional_population":0,		 
+		"human_detection_time":0,		 
+		"work_switch":0,				 
+		"work_symbol":2,				 
+		"work_intensity":0,				 
+		"detection_type":0,				 
+		"work_detection_time":0,		 
+		"is_full_target":0,				 
+		"rule_info":{					 
+			"rule_number1":{
+					"rule_switch":0,		 			
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number2":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number3":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number4":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			},
+	},
+}
+
+
+# key: FddParam		 
+Data:
+{
+	"FddParam":{
+		"switch":0,						 
+		"human_symbol":2,				 
+		"regional_population":0,		 
+		"human_detection_time":0,		 
+		"work_switch":0,				 
+		"work_symbol":2,				 
+		"work_intensity":0,				 
+		"detection_type":0,				 
+		"work_detection_time":0,		 
+		"is_full_target":0,				 
+		"rule_info":{					 
+			"rule_number1":{
+					"rule_switch":0,		 			
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number2":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number3":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number4":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			},
+	},
+}
+
+# key: BbdParam		 
+Data:
+{
+	"BbdParam":{
+		"switch":0,						 
+		"human_symbol":2,				 
+		"regional_population":0,		 
+		"human_detection_time":0,		 
+		"work_switch":0,				 
+		"work_symbol":2,				 
+		"work_intensity":0,				 	
+		"work_detection_time":0,		 
+		"is_full_target":0,				 
+		"rule_info":{					 
+			"rule_number1":{
+					"rule_switch":0,		 			
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number2":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number3":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			"rule_number4":{
+					"rule_switch":0,					
+					"rule_rect":{
+						"x1":0,
+                    	"y1":0,
+                    	"x2":0,
+                    	"y2":0,
+                    	"x3":0,
+                    	"y3":0,
+                    	"x4":0,
+                    	"y4":0
+					},
+				},
+			},
+	},
+}
+
+# key: CrowdArea   
+Data:
+{
+	"CrowdArea":{
+		"ChnSwitch":0,  
+		"Sensitive":1,  
+		"IVALines":1,  
+		"MaxPixel":640,  
+		"MinPixel":32,  
+		"MaxDetNum":50,  
+		"Scene":1,  
+		"RuleInfo":[{
+			"RuleNo1":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo2":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo3":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo4":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+		}] 
+		"AlarmOut":[],  
+		"LatchTime":0,  
+		"RecordSwitch":1,  
+		"RecordPostTime":0,  
+		"EmailSwitch":0,  
+		"FTPPicSwitch":0,  
+		"FTPVdSwitch":0,  
+		"CloudPicSwitch":0,  
+		"CloudVdSwitch":0,  
+		"PushSwitch":0,  
+		"DeterrenceLinkSwitch":0,  
+	}
+}
+
+# key: CrowdQue   
+Data:
+{
+	"CrowdQue":{
+		"ChnSwitch":0,  
+		"Sensitive":1,  
+		"IVALines":1,  
+		"MaxProTime":60,  
+		"MaxPixel":640,  
+		"MinPixel"32:,  
+		"MaxDetNum":10,  
+		"Scene":1,  
+		"RuleInfo":[{
+			"RuleNo1":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo2":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo3":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo4":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+		}] 
+		"AlarmOut":[],  
+		"LatchTime":0,  
+		"RecordSwitch":1,  
+		"RecordPostTime":0,  
+		"EmailSwitch":0,  
+		"FTPPicSwitch":0,  
+		"FTPVdSwitch":0,  
+		"CloudPicSwitch":0,  
+		"CloudVdSwitch":0,  
+		"PushSwitch":0,  
+		"DeterrenceLinkSwitch":0,  
+	}
+}
+
+# key: LPDParam   
+Data:
+{
+	"LPDParam":{
+		"ChnSwitch":0,  
+		"AlarmOut":[],  
+		"AlarmOutTime":0,  
+		"RecordSwitch":1,  
+		"RecordDelayTime":0,  
+		"EmailSwitch":0,  
+		"FtpPicSwitch":0,  
+		"FtpVdSwitch":0,  
+		"CloudPicSwitch":0,  
+		"CloudVdSwitch":0,  
+		"DeterrenceLinkSwitch":0,  
+		"SnapInterval":2,  
+		"DetectMode":1,  
+		"Sensitive":60,  
+		"DrawLineSwitch":1,  
+		"SnapModel":0,  
+		"SnapFrameNum":1,  
+		"MaxPixel":640,  
+		"MinPixel":64,  
+		"DetectRange":0,  
+		"DetectType":0,  
+		
+		"RuleInfo":[{
+			"RuleNo1":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo2":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo3":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+			"RuleNo4":{
+				"RuleSwitch":1,  
+				"RuleLine":[]  
+				}
+			}
+		}] 
+	}
+}
+
+# key: RSDParam   
+Data:
+{
+	"RSDParam":{
+		"ChnSwitch":0,  
+		"AlarmOut":[],  
+		"AlarmOutTime":0,  
+		"RecordSwitch":1,  
+		"RecordDelayTime":0,  
+		"EmailSwitch":0,  
+		"FtpPicSwitch":0,  
+		"FtpVdSwitch":0,  
+		"CloudPicSwitch":0,  
+		"CloudVdSwitch":0,  
+		"DeterrenceLinkSwitch":0,  
+		"DetectType":1,  
+		"Sensitive":60,  
+	}
+}
+
+# key: UserLoginInfo   
+Data:
+{
+	"UserLoginInfo": {
+		"ADMIN": {
+			"LoginNum": 2,  
+			"LoginInfo": [
+				{
+					"LoginIp": "", 	 
+					"Time": ""		 
+				}
+			]
+		}
+	}
+}
+
+# key: Ptz						 
+Data:
+{
+	"Ptz":
+	{
+		"PtzTrack":				 
+		{
+			"AutoTrackSwitch":0,	 
+			"TrackPresetCusPos":255,   
+			"TrackingZoomRatio":1,   
+			"TrackingDuration":60,   
+			"PDTrackSwitch":0,		 
+			
+			
+			
+		},
+		"PtzWatch":
+		{
+			"watch_mode_time":20,   
+			"watch_mode_mode":0,  
+			"watch_mode_num":0   
+		},
+		"PtzTour":
+		{
+			"trace_1":[],  
+			"trace_2":[],  
+			"trace_3":[],  
+			"trace_4":[],  
+			"trace_interval":20,  
+			"trace_state":0		 
+		},
+		"PtzLineScan"
+		{
+			"line_scan_area":0, 	 
+			"line_scan_speed":0  
+		},
+		"PtzPatternScan"
+		{
+			"pattern_track":[], 	 
+			"pattern_state":1    
+		}
+		"PtzPanTilt"
+		{
+			"save_pan_step":0, 	 
+			"save_tilt_step":0,    
+		}
+	}
+}

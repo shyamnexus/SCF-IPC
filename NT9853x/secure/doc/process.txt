@@ -1,0 +1,30 @@
+一、build loader
+	A、change key
+		1、gen rsa key
+			cd ~/secure/NT98539A/
+			./SDK_V3.05.103/build/nvt-tools/encrypt_sign_tool 9 rsa_pub.txt rsa_priv.txt
+			copy rsa_pub.txt rsa_priv.txt to loader Tools/Bin
+		2、modify aes key
+			modify Tools/Bin/aes.txt
+		3、copy to SDK fdt dir, eg
+			~/secure/NT98539A/SDK_V3.05.103/configs/Linux/cfg_539A_IPC_NAND_RAMDISK_AIISP_EVB
+		
+	B、build
+		change to loader MakeCommon dir，eg
+		cd MakeCommon/
+		make clean;make release
+		then find in ./Project/Model/Loader538_Data/Release/LD98538A.bin
+		
+			
+2. modify fdt config，support secure boot
+	configs/Linux/cfg_539A_IPC_NAND_RAMDISK_AIISP_EVB	->   nvt-info.dtsi
+	
+3. build sdk
+	DIR: 
+	cd ~/secure/secureye/NT98539A/SDK_V3.05.103
+	
+	1、source env
+		source build/envsetup.sh 
+	2、luntch configure
+		luntch
+		choose 30. cfg_539A_IPC_NAND_RAMDISK_AIISP_EVB

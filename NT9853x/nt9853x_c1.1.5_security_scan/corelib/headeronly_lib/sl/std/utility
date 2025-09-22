@@ -1,0 +1,189 @@
+#pragma once
+
+#include <cstddef>
+#include <limits>
+#include <sl/std/type_traits>
+#include <utility>
+
+#ifdef __GNUC__
+#if __cplusplus > 201103L && __GNUC__ == 4 && __GNUC_MINOR__ == 9
+#ifndef __cpp_lib_integer_sequence
+#define __cpp_lib_integer_sequence 201304L
+#endif
+#ifndef __cpp_lib_exchange_function
+#define __cpp_lib_exchange_function 201304L
+#endif
+#endif
+#endif
+
+namespace std {
+
+#ifndef __cpp_lib_integer_sequence
+
+#define __cpp_lib_integer_sequence 201304L
+
+template <class T, T... I>
+struct integer_sequence {
+  using value_type = T;
+  static constexpr std::size_t size() { return sizeof...(I); }
+};
+
+template <class T, std::size_t N, T... I>
+struct __make_integer_sequence__
+    : __make_integer_sequence__<T, N - 1, N - 1, I...> {};
+template <class T, T... I>
+struct __make_integer_sequence__<T, 0, I...> {
+  using type = std::integer_sequence<T, I...>;
+};
+
+template <class T, std::size_t N>
+using make_integer_sequence =
+    typename std::__make_integer_sequence__<T, N>::type;
+
+template <std::size_t... I>
+using index_sequence = std::integer_sequence<std::size_t, I...>;
+
+template <std::size_t N>
+using make_index_sequence = std::make_integer_sequence<std::size_t, N>;
+
+template <class... T>
+using index_sequence_for = std::make_index_sequence<sizeof...(T)>;
+
+#endif
+
+#ifndef __cpp_lib_exchange_function
+
+#define __cpp_lib_exchange_function 201304L
+
+template <class T, class U = T>
+inline T exchange(T& val, U&& new_val) {
+  T old_val = std::move(val);
+  val = std::forward<U>(new_val);
+  return old_val;
+}
+
+#endif
+
+#ifndef __cpp_lib_as_const
+
+#define __cpp_lib_as_const 201510L
+
+template <class T>
+inline add_const_t<T>& as_const(T& t) noexcept {
+  return t;
+}
+
+template <class T>
+void as_const(const T&&) = delete;
+
+#endif
+
+#ifndef __cpp_lib_integer_comparison_functions
+
+#define __cpp_lib_integer_comparison_functions 202002L
+
+template <class T, class U>
+constexpr std::enable_if_t<std::is_signed<T>::value == std::is_signed<U>::value,
+                           bool>
+cmp_equal(T t, U u) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return t == u;
+}
+
+template <class T, class U>
+constexpr std::enable_if_t<
+    std::is_signed<T>::value && std::is_unsigned<U>::value, bool>
+cmp_equal(T t, U u) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return t >= 0 && std::make_unsigned_t<T>(t) == u;
+}
+
+template <class T, class U>
+constexpr std::enable_if_t<
+    std::is_unsigned<T>::value && std::is_signed<U>::value, bool>
+cmp_equal(T t, U u) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return u >= 0 && t == std::make_unsigned_t<U>(u);
+}
+
+template <class T, class U>
+constexpr bool cmp_not_equal(T t, U u) noexcept {
+  return !std::cmp_equal(t, u);
+}
+
+template <class T, class U>
+constexpr std::enable_if_t<std::is_signed<T>::value == std::is_signed<U>::value,
+                           bool>
+cmp_less(T t, U u) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return t < u;
+}
+
+template <class T, class U>
+constexpr std::enable_if_t<
+    std::is_signed<T>::value && std::is_unsigned<U>::value, bool>
+cmp_less(T t, U u) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return t < 0 || std::make_unsigned_t<T>(t) < u;
+}
+
+template <class T, class U>
+constexpr std::enable_if_t<
+    std::is_unsigned<T>::value && std::is_signed<U>::value, bool>
+cmp_less(T t, U u) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return u >= 0 && t < std::make_unsigned_t<U>(u);
+}
+
+template <class T, class U>
+constexpr bool cmp_greater(T t, U u) noexcept {
+  return std::cmp_less(u, t);
+}
+
+template <class T, class U>
+constexpr bool cmp_less_equal(T t, U u) noexcept {
+  return !std::cmp_less(u, t);
+}
+
+template <class T, class U>
+constexpr bool cmp_greater_equal(T t, U u) noexcept {
+  return !std::cmp_less(t, u);
+}
+
+template <class U, class T>
+constexpr std::enable_if_t<std::is_signed<T>::value == std::is_signed<U>::value,
+                           bool>
+in_range(T t) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return std::numeric_limits<U>::min() <= t &&
+         t <= std::numeric_limits<U>::max();
+}
+
+template <class U, class T>
+constexpr std::enable_if_t<
+    std::is_signed<T>::value && std::is_unsigned<U>::value, bool>
+in_range(T t) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return t >= 0 && std::make_unsigned_t<T>(t) <= std::numeric_limits<U>::max();
+}
+
+template <class U, class T>
+constexpr std::enable_if_t<
+    std::is_unsigned<T>::value && std::is_signed<U>::value, bool>
+in_range(T t) noexcept {
+  static_assert(std::__is_standard_integer__<T>::value, "");
+  static_assert(std::__is_standard_integer__<U>::value, "");
+  return t <= std::make_unsigned_t<U>(std::numeric_limits<U>::max());
+}
+
+#endif
+
+}  // namespace std

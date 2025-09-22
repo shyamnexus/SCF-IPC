@@ -1,0 +1,6 @@
+.obj/main.o .obj/main.cppdep: src/main.cpp src/adapter/timerpool.h \
+ src/adapter/rswaitcondition.h src/adapter/rsmutex.h \
+ src/adapter/taskqueue.h src/adapter/localsocketclient.h \
+ src/adapter/abstractlocalsocket.h src/funcs/cmdexecutor.h \
+ src/adapter/taskqueue.h src/adapter/cmdparser.h \
+ src/adapter/execcmdtype.h src/adapter/json.hpp

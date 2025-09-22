@@ -1,0 +1,64 @@
+#pragma once
+
+#include <cstddef>
+#include <sl/std/functional>
+#include <sl/std/type_traits>
+#include <sl/std/utility>
+#include <tuple>
+
+namespace std {
+
+#ifndef __cpp_lib_make_from_tuple
+
+#define __cpp_lib_make_from_tuple 201606L
+
+template <class T, class Tuple, std::size_t... I>
+inline T __make_from_tuple__(Tuple&& t, std::index_sequence<I...>) {
+  return T(std::get<I>(std::forward<Tuple>(t))...);
+}
+
+template <class T, class Tuple>
+inline T make_from_tuple(Tuple&& t) {
+  return std::__make_from_tuple__<T>(
+      std::forward<Tuple>(t),
+      std::make_index_sequence<
+          std::tuple_size<std::remove_reference_t<Tuple>>::value>{});
+}
+
+#endif
+
+#ifndef __cpp_lib_tuple_element_t
+
+#define __cpp_lib_tuple_element_t 201402L
+
+template <std::size_t I, class T>
+using tuple_element_t = typename std::tuple_element<I, T>::type;
+
+#endif
+
+#ifndef __cpp_lib_apply
+
+#define __cpp_lib_apply 201603L
+
+template <class F, class Tuple, std::size_t... I>
+inline auto __apply__(F&& f, Tuple&& t, std::index_sequence<I...>)
+    -> decltype(std::invoke(std::forward<F>(f),
+                            std::get<I>(std::forward<Tuple>(t))...)) {
+  return std::invoke(std::forward<F>(f),
+                     std::get<I>(std::forward<Tuple>(t))...);
+}
+
+template <class F, class Tuple>
+inline auto apply(F&& f, Tuple&& t) -> decltype(std::__apply__(
+    std::forward<F>(f), std::forward<Tuple>(t),
+    std::make_index_sequence<
+        std::tuple_size<std::remove_reference_t<Tuple>>::value>{})) {
+  return std::__apply__(
+      std::forward<F>(f), std::forward<Tuple>(t),
+      std::make_index_sequence<
+          std::tuple_size<std::remove_reference_t<Tuple>>::value>{});
+}
+
+#endif
+
+}  // namespace std

@@ -1,0 +1,37 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <sl/std/utility>
+
+namespace std {
+
+#ifndef __cpp_lib_to_array
+
+#define __cpp_lib_to_array 201907L
+
+template <class T, std::size_t N, std::size_t... I>
+inline array<std::remove_cv_t<T>, N> __to_array__(T (&a)[N],
+                                                  std::index_sequence<I...>) {
+  return {{a[I]...}};
+}
+
+template <class T, std::size_t N>
+inline array<std::remove_cv_t<T>, N> to_array(T (&a)[N]) {
+  return std::__to_array__(a, std::make_index_sequence<N>{});
+}
+
+template <class T, std::size_t N, std::size_t... I>
+inline array<std::remove_cv_t<T>, N> __to_array__(T(&&a)[N],
+                                                  std::index_sequence<I...>) {
+  return {{std::move(a[I])...}};
+}
+
+template <class T, std::size_t N>
+inline array<std::remove_cv_t<T>, N> to_array(T(&&a)[N]) {
+  return std::__to_array__(std::move(a), std::make_index_sequence<N>{});
+}
+
+#endif
+
+}  // namespace std

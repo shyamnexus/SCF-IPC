@@ -1,0 +1,332 @@
+BIN_NAME = LD98$(CHIP_SHORT)A
+BL_UPDATE_FWNAME = FW98$(CHIP_SHORT)A.BIN
+BL_RUN_FWNAME = FW98$(CHIP_SHORT)T.BIN
+
+# Ext => DRAM is external die => Need user configuration
+# KGD => DRAM is internal die => Depend on specific chip (force fixed dram size)
+#===========+================+==================+
+# chip_name	| 	DDR1 size	|	DDR2 size		|
+#===========+===============+===================+
+#	538 	|	8Gb(Ext)    |	  8Gb(Ext)	    |
+#===========+===============+===================+
+# [CHIP] : main chip ID
+
+# 538
+# 539
+CHIP = 538
+
+# [CHIP_VER] : chip version
+# A
+# B
+#CHIP_VER = A
+
+# [DRAM1_CLK] : DRAM1(32-bit) clock rate --> Dram Controller 1
+# 933
+# 1066
+# 1200
+# 1333
+# 1600
+DRAM1_CLK = 1333
+
+# [DRAM1_DDR1_SIZE] : Dram1 DDR1 Size (unit: Giga bit) --> Dram Controller 1 Low 16 bit
+# 1024
+# 2048
+# 4096
+# 8192
+# 16384 (ddr4)
+DRAM1_DDR1_SIZE = 4096
+
+# [DRAM1_DDR2_SIZE] : Dram1 DDR2 Size (unit: Giga bit) --> Dram Controller 1 High 16 bit
+# 0    --> set to 0 if only using 16bit data bus
+# 1024
+# 2048
+# 4096
+# 8192
+# 16384 (ddr4)
+DRAM1_DDR2_SIZE = 0
+
+# [DRAM1_TYPE] : Dram1 Type --> Dram controller 1
+# DDR3
+# DDR4
+DRAM1_TYPE = DDR4
+
+
+# [DRAM1_MUX] : Dram1 mux --> Dram controller 1
+# FB
+# UBT
+# TB
+DRAM1_MUX = TB
+
+# [MUX_TYPE] : DDR layout
+# Default
+# MIN --> min system
+MUX_TYPE = Default
+
+###### for 2nd table #####
+# [DRAM1_2ND_CLK] : DRAM1(32-bit) clock rate --> Dram Controller 1
+# 933
+# 1066
+# 1200
+# 1333
+# 1600
+DRAM1_2ND_CLK = 1333
+
+# [DRAM1_2ND_DDR1_SIZE] : Dram1 DDR1 Size (unit: Giga bit) --> Dram Controller 1 Low 16 bit
+# 1024
+# 2048
+# 4096
+# 8192
+# 16384 (ddr4)
+DRAM1_2ND_DDR1_SIZE = 4096
+
+# [DRAM1_2ND_DDR2_SIZE] : Dram1 DDR2 Size (unit: Giga bit) --> Dram Controller 1 High 16 bit
+# 0    --> set to 0 if only using 16bit data bus
+# 1024
+# 2048
+# 4096
+# 8192
+# 16384 (ddr4)
+DRAM1_2ND_DDR2_SIZE = 4096
+
+# [DRAM1_2ND_TYPE] : Dram1 Type --> Dram controller 1
+# DDR3
+# DDR4
+DRAM1_2ND_TYPE = DDR4
+
+# [DRAM1_2ND_MUX] : Dram1 mux --> Dram controller 1
+# FB
+# UBT
+# TB
+DRAM1_2ND_MUX = TB
+
+# [MUX_TYPE2] : DDR layout
+# Default
+# MIN --> min system
+MUX_TYPE2 = Default
+
+# [DRAM_2ND_TBL_DETECT] : enable DRAM 2nd table detect by GPIO
+# Normal (No GPIO detected)
+# 0 (C_GPIO)
+# 1 (P_GPIO)
+# 2 (S_GPIO)
+# 3 (L_GPIO)
+# 4 (D_GPIO)
+# 5 (HSI_GPIO)
+# 6 (A_GPIO)
+DRAM_2ND_TBL_DETECT = Normal
+
+# [DRAM_2ND_TBL_DETECT_GPIO_NO] : enable DRAM 2nd table detect by X_GPIO_n
+# where
+#   C_GPIO --> n=0~23
+#   P_GPIO --> n=0~24
+#   S_GPIO --> n=0~15
+#   L_GPIO --> n=0~24
+#   D_GPIO --> n=0~14
+#   HSI_GPIO --> n=0~23
+#   A_GPIO --> n=0~2
+DRAM_2ND_TBL_DETECT_GPIO_NO = 0
+
+# [DRAM_TREFI_EXT] : set T_REFI to 3.9us(not support)
+# 0: normal--> 7.8us
+# 1: ext --> 3.9us
+DRAM_TREFI_EXT = 0
+
+# [DRAM_PLL_SSC] : enable DRAM PLL spread spectrum
+# Normal
+# 1 (0.1%)
+# 2 (0.2%)
+# 3 (0.3%)
+# 4 (0.4%)
+# 5 (0.5%)
+DRAM_SSC_ENABLE = Normal
+#############################################
+# Disable show dram config msg              #
+#-------------------------------------------#
+# DISABLE => Show config ram related message
+#  ENABLE => Bypass config ram related message
+#############################################
+BYPASS_CONFIG_RAM_MSG = DISABLE
+
+# [STORAGEINT] :  internal storage device
+# NandSpi			>>>[Use SPI-NAND flash ondie ECC]
+# NandEccBCH		>>>[Use SPI-NAND and SoC BCH ECC]
+# SpiFlash			>>>[Use SPI NOR flash]
+# EMMC
+# EMMC_NAND_COMBO 	>>>[eMMC & NandSpi 2 in 1 & STORAGEEXT must choose NONE]<<<
+STORAGEINT = NandSpi
+
+# [SPI_SETTING] :  SPI pinmux setting (Valid when STORAGEINT is NandSpi or SpiFlash)
+# SPI_NORMAL
+# SPI_4BITS
+SPI_SETTING = SPI_4BITS
+
+# [EMMC_SETTING] : on boot from sd, loader need to know what bits do you want to burn
+# EMMC_NORMAL
+# EMMC_8BITS
+EMMC_SETTING = EMMC_NORMAL
+
+# [STORAGEEXT] : external storage device
+# NONE
+# Sdio1
+# Usb
+# Eth 	>>>[During this option => STORAGEINT MUST not choose @EMMC_NAND_COMBO]<<<
+# Uart
+STORAGEEXT = Sdio1
+
+# [PAD_POWERID_P1] :  Select PGPIO[19..0] voltage level
+# (Please refer to 530 SDO document hardware\board\document\NT98530_Application_Note_en_V0.1.pdf section 1.9)
+# (No default value is suggested, please match your PCB design!!)
+# PAD_1P8V
+# PAD_3P3V
+PAD_POWERID_P1 = PAD_3P3V
+
+
+#==============================================================================#
+#							ROM decrypt loader option						   #
+#==============================================================================#
+# [SECUREBOOT] : Secure boot enable or not(Generate loader for secure boot)
+# Normal
+# Secure
+SECUREBOOT = Secure
+
+# [SIGNATUREMETHOD] : Digital signature method (Only valid when SECUREBOOT = Secure )
+# AES128
+# RSA2048
+# ECDSA256
+SIGNATUREMETHOD = RSA2048
+
+# [ENCRYPTIONDATA] : Is data area encrypt ? (Only valid when SECUREBOOT = Secure )
+# Normal
+# AES128
+ENCRYPTDATA = AES128
+
+# [Bypass simple checksum] : During SIGNATUREMETHOD == RSA or AES and ENCRYPTDATA == Normal
+# Choose ENABLE will let cypher loader(data area MUST be plan text) can run both in normal IC and secure enable IC
+# at the same time
+# DISABLE
+# ENABLE
+BYPASS_SIMPLE_CHKSUM = DISABLE
+
+# [AES key path] : Set absolute path of AES key configuration file
+ifeq "$(shell uname)" "Linux"
+#AES_KEY_FILE_DIR = /home/nvt00607/NT96680/01_Loader/na51000_loader_smp_crypto_190320_v2/Tools/Bin/aes.txt
+AES_KEY_FILE_DIR = ../../Tools/Bin/aes.txt
+else
+AES_KEY_FILE_DIR = Y:/NT96680/01_Loader/na51000_loader_smp_crypto_190320/Tools/Bin/aes.txt
+endif
+
+# [RSA key path] : Set absolute path of RSA key configuration file
+ifeq "$(shell uname)" "Linux"
+#RSA_KEY_FILE_DIR = /home/nvt00607/NT96680/01_Loader/na51000_loader_smp_crypto_190320_v2/Tools/Bin/aes.txt
+ifeq "$(SIGNATUREMETHOD)" "RSA2048"
+RSA_PUB_KEY_FILE_DIR = ../../Tools/Bin/rsa_pub.txt
+RSA_PRV_KEY_FILE_DIR = ../../Tools/Bin/rsa_priv.txt
+else
+ifeq "$(SIGNATUREMETHOD)" "RSA2048PSS"
+RSA_PUB_KEY_FILE_DIR = ../../Tools/Bin/rsa_pub.txt
+RSA_PRV_KEY_FILE_DIR = ../../Tools/Bin/rsa_priv.txt
+else
+RSA_PUB_KEY_FILE_DIR = ../../Tools/Bin/ecdsa_pub.key
+RSA_PRV_KEY_FILE_DIR = ../../Tools/Bin/ecdsa_priv.key
+endif
+endif
+else
+RSA_KEY_FILE_DIR = Y:/NT96680/01_Loader/na51000_loader_smp_crypto_190320/Tools/Bin/aes.txt
+endif
+
+# [LOADER_DRAM_ADDR] : assign DRAM address used by loader (format 0xABCD)
+# 0x1000000
+LOADER_DRAM_ADDR = 0x1000000
+
+#==============================================================================#
+#							loader decrypt uboot option						   #
+#==============================================================================#
+# [SECUREBOOT_DECRYPT_UBOOT] : Loader decrypt uboot or not (Depend on uboot build as cypher text or not)
+# Normal
+# Secure
+SECUREBOOT_DECRYPT_UBOOT = Secure
+
+#==============================================================================#
+#   loader decrypt optee option                                                #
+#==============================================================================#
+# [SECUREBOOT_DECRYPT_OPTEE] : Loader decrypt optee or not (Depend on optee build as cypher text or not)
+# Normal
+# Secure
+SECUREBOOT_DECRYPT_OPTEE = Secure
+
+
+#==============================================================================#
+#   exFAT support(Once customer want to use exFAT, need get license from $MS ) #
+#==============================================================================#
+# [exFAT] : Loader support exFAT or not
+# NONE
+# EXFAT
+EXFAT_FILESYSTEM_SUPPORT = NONE
+
+
+#==============================================================================#
+#    loader decrypt bl31 option                                                #
+#==============================================================================#
+# [SECUREBOOT_DECRYPT_BL31] : Loader decrypt bl31 or not (Depend on optee build as cypher text or not)
+# Normal
+# Secure
+SECUREBOOT_DECRYPT_BL31 = Secure
+
+#==============================================================================#
+#    loader decrypt rtos option                                                #
+#==============================================================================#
+# [SECUREBOOT_DECRYPT_RTOS] : Loader decrypt rtos or not
+# Normal
+# Secure
+SECUREBOOT_DECRYPT_RTOS = Normal
+
+#==============================================================================#
+#    loader decrypt fdt option                                                #
+#==============================================================================#
+# [SECUREBOOT_DECRYPT_FDT] : Loader decrypt fdt or not
+# Normal
+# Secure
+SECUREBOOT_DECRYPT_FDT = Secure
+
+#==============================================================================#
+#    fastboot support                                                          #
+#    !!!!! WARNING !!!!! flash, ddr hardware spec must meet requirement !!!!!  #
+#==============================================================================#
+# [FASTBOOT] : force lz, enlarge loader size, K_TIME_SHRINK, nor-fdt@0x2000
+# DISABLE
+# ENABLE
+FASTBOOT = DISABLE
+
+#==============================================================================#
+#    NOR DTR support(only available while STORAGEINT = SpiFlash && FASTBOOT == ENABLE)                                                        #
+#    !!!!! WARNING !!!!! flash, ddr hardware spec must meet requirement !!!!!  #
+#==============================================================================#
+# [NOR_DTR] : use NOR DTR support for fast boot
+# DISABLE
+# ENABLE
+SPINOR_DTR = DISABLE
+
+#==============================================================================#
+#    debug loader support                                                      #
+#==============================================================================#
+# [DBG_LD] : enlarge loader size for scan address and dq
+# DISABLE
+# ENABLE
+DBG_LD = DISABLE
+
+#==============================================================================#
+#    loader 2nd K support                                                      #
+#==============================================================================#
+# [DDR_2ndK] : Open DDR 2nd Calibration
+# DISABLE
+# ENABLE
+DDR_2ndK = DISABLE
+
+#==============================================================================#
+#    Auto Check 32bit/H16bit/L16bit support                                    #
+#==============================================================================#
+# [Auto_check_DQ] : Open Auto DQ check
+# DISABLE
+# ENABLE
+Auto_checkDQ = DISABLE
+

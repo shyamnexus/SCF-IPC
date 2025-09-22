@@ -1,0 +1,2 @@
+.obj/rswaitcondition.o .obj/rswaitcondition.cppdep: src/adapter/rswaitcondition.cpp \
+ src/adapter/rswaitcondition.h src/adapter/rsmutex.h

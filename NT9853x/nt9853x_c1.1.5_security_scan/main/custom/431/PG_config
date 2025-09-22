@@ -1,0 +1,7 @@
+ 
+ReadOnlyparam_t_CustomType=01af00041201d8d200000001;
+NetGeneralParam_t_NetworkMode=2;  		/*	DHCP = 0,PPPOE,STATIC,WIFI,NET3G*/
+NetGeneralParam_t_IPAddr=192.168.1.2;  
+UserParam_t_UserName=admin;        
+UserParam_t_Password=admin;        
+UserParam_t_SuperPwd=1;   

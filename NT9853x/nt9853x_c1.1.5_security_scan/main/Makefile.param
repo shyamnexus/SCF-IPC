@@ -1,0 +1,911 @@
+##################################################################################################################
+ ##################################################################################################################
+
+ifeq ($(PARAM_FILE), )
+	#PARAM_FILE:=../../Makefile.param
+	#include $(PARAM_FILE)
+endif
+
+#	EXAMPLE:
+#		SC329Q_128M SC327DE_128M SC339G_128M SC338G_128M SC338Q_64M SC335X_128M SC30KQ_128M SC335X_16M SC369G_128M
+#		NT98528 NT98529 NT98525 NT98525_DOME NT98528_DOME HK NT98529_M512M NT98528_THERMAL NT98566 NT98566_F16M
+#		SC335X_128M_HOME NT98529_M512M_DOME NT98529_DSENSOR SC379G_128M_DOME SC379G_THERMAL NT98529_DOME
+#		AX620
+export CHIP?=SC339G_128M
+export CUSTOM?=_IE_CUSTOMER_=23
+export BUILD_DATE?=$(shell date '+%y%m%d')
+
+ifeq ($(CHIP), )
+    $(error CHIP not defined! Please check!)
+endif
+
+ifeq ($(CUSTOM), )
+    $(error CUSTOM not defined! Please check!)
+endif
+
+# Whether open -g
+export RSGDB?=n
+
+# common CFLAGS
+CFLAGS := -Werror -fPIE -mlittle-endian
+
+ifeq ($(RSGDB), y)
+    CFLAGS += -O0 -g
+    CFLAGS += -D_SUPPORT_NFS_DEBUG_
+    CFLAGS += -D_SUPPORT_AUTHORIZATION_
+else
+    CFLAGS += -O2 -fno-strict-aliasing
+endif
+
+MAIN_PATH := $(IPC_PATH)/main
+
+include $(MAIN_PATH)/linux.param
+include $(MAIN_PATH)/cfg.mak
+include $(MAIN_PATH)/opensource.mak
+include $(MAIN_PATH)/path.cfg
+
+CFLAGS += -ffunction-sections -fdata-sections -Wno-literal-suffix
+
+ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf-7.5.0 lib_nt-ca53_aarch64-10.4.0))
+    CFLAGS += -std=c++17
+else
+    CFLAGS += -std=c++14
+endif
+
+LDFLAGS :=
+LDFLAGS += -Wl,-z,relro,-z,now,-z,noexecstack
+LDFLAGS += -Wl,--gc-sections
+
+BUILDTIME:=__BUILDTIME__=$(shell date '+%Y%m%d%H%M%S')
+CFLAGS += -D$(BUILDTIME)
+
+CFLAGS += -fPIE -pie
+
+# print CFLAGS LDFLAGS
+PRINTCFLAGS:= $(CFLAGS)
+PRINTLDFLAGS:= $(LDFLAGS)
+
+# libiconv-1.16
+ifeq ($(CHIP_TYPE), CHIP_SC327DE_128M)
+    LIB_ICONV := $(OPENSOURCE_COMPONENT_ICONV_PATH)/libiconv-1.16
+    CFLAGS += -I$(LIB_ICONV)/include
+    LDFLAGS += -L$(LIB_ICONV)/libs/lib_uclibcgnueabihf -liconv -lcharset
+endif
+
+# include boost dirname
+CFLAGS+=-I$(CORELIB_DIR)/headeronly_lib
+CFLAGS+=-I$(CORELIB_DIR)/headeronly_lib/rs_common
+CFLAGS+=-I$(CORELIB_DIR)/headeronly_lib/rs_buffer
+CFLAGS+=-I$(OPENSOURCE_COMPONENT_RAPIDJSON_PATH)/$(OSC_RAPIDJSON)
+CFLAGS+= -include $(OPENSOURCE_COMPONENT_RAPIDJSON_PATH)/$(OSC_RAPIDJSON)/rapidjson_config.h
+CFLAGS+=-I$(OPENSOURCE_COMPONENT_BOOST_PATH)/$(OSC_BOOST)
+CFLAGS+= -include $(OPENSOURCE_COMPONENT_BOOST_PATH)/$(OSC_BOOST)/boost_config.h
+CFLAGS+=-I$(OPENSOURCE_COMPONENT_RAPIDXML_PATH)/$(OSC_RAPIDXML)
+
+# PRODUCT DEFINE
+ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf lib_gnueabihf-9.1.0 lib_gnu-sigmastar-10.2.1 lib_uclibcgnueabihf lib_uclibcgnueabihf-uclibc1.0.31 lib_gnueabihf-11.1.0))
+    ifeq ($(CHIP_TYPE), CHIP_SC329Q_128M)
+        CFLAGS += -D_SDK_SC329Q_128M_
+        CFLAGS += -D_SDK_MEM_512M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC329Q__
+        export CHIP_ID ?= __CHIPTYPE__=18
+    else ifeq ($(CHIP_TYPE), CHIP_SC327DE_128M)
+        CFLAGS += -D_SDK_SC327DE_128M_
+        CFLAGS += -D_SDK_MEM_128M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC327DE__
+        export CHIP_ID ?= __CHIPTYPE__=21
+    else ifeq ($(CHIP_TYPE), CHIP_SC339G_128M)
+        CFLAGS += -D_SDK_SC339G_128M_
+        CFLAGS += -D_SDK_MEM_512M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC339G__
+        export CHIP_ID ?= __CHIPTYPE__=26
+    else ifeq ($(CHIP_TYPE), CHIP_SC338G_128M)
+        CFLAGS += -D_SDK_SC338G_128M_
+        CFLAGS += -D_SDK_MEM_256M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC339G__
+        export CHIP_ID ?= __CHIPTYPE__=28
+    else ifeq ($(CHIP_TYPE), CHIP_SC338Q_64M)
+        CFLAGS += -D_SDK_SC338Q_64M_
+        CFLAGS += -D_SDK_MEM_256M_
+        CFLAGS += -D_SDK_FLASH_64M_
+        CFLAGS += -D__PLATFORM_MTK_SSC339G__
+        export CHIP_ID ?= __CHIPTYPE__=38
+    else ifeq ($(CHIP_TYPE), CHIP_SC335X_128M)
+        CFLAGS += -D_SDK_SC335X_128M_
+        CFLAGS += -D_SDK_MEM_64M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC335X__
+        export CHIP_ID ?= __CHIPTYPE__=30
+    else ifeq ($(CHIP_TYPE), CHIP_SC335X_16M)
+        CFLAGS += -D_SDK_SC335X_16M_
+        CFLAGS += -D_SDK_MEM_64M_
+        CFLAGS += -D_SDK_FLASH_16M_
+        CFLAGS += -D__PLATFORM_MTK_SSC335X__
+        export CHIP_ID ?= __CHIPTYPE__=37
+    else ifeq ($(CHIP_TYPE), CHIP_SC30KQ_128M)
+        CFLAGS += -D_SDK_SC30KQ_128M_
+        CFLAGS += -D_SDK_MEM_256M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC339G__
+        export CHIP_ID ?= __CHIPTYPE__=34
+    else ifeq ($(CHIP_TYPE), CHIP_SC30KD_64M)
+        CFLAGS += -D_SDK_SC30KD_64M_
+        CFLAGS += -D_SDK_MEM_128M_
+        CFLAGS += -D_SDK_FLASH_64M_
+        CFLAGS += -D__PLATFORM_MTK_SSC339G__
+        export CHIP_ID ?= __CHIPTYPE__=41
+    else ifeq ($(CHIP_TYPE), CHIP_SC369G_128M)
+        CFLAGS += -D_SDK_SC369G_128M_
+        CFLAGS += -D_SDK_MEM_512M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC369G__
+        export CHIP_ID ?= __CHIPTYPE__=47
+    else ifeq ($(CHIP_TYPE), CHIP_SC379G_128M_DOME)
+        CFLAGS += -D_SDK_SC379G_128M_
+        CFLAGS += -D_SDK_MEM_1024M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC379G__
+        export CHIP_ID ?= __CHIPTYPE__=49
+    else ifeq ($(CHIP_TYPE), CHIP_SC379G_THERMAL)
+        CFLAGS += -D_SDK_SC379G_128M_
+        CFLAGS += -D_SDK_MEM_1024M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC379G__
+        export CHIP_ID ?= __CHIPTYPE__=50
+	else ifeq ($(CHIP_TYPE), CHIP_SC379G_128M)
+        CFLAGS += -D_SDK_SC379G_128M_
+        CFLAGS += -D_SDK_MEM_1024M_
+        CFLAGS += -D_SDK_FLASH_128M_
+        CFLAGS += -D__PLATFORM_MTK_SSC379G__
+        export CHIP_ID ?= __CHIPTYPE__=52
+    endif
+else ifneq (, $(filter $(LIB_TYPE), lib_nt-ca9 lib_nt-ca9-uclibc-8.4.0 lib_nt-ca53_aarch64-10.4.0))
+    ifneq (, $(filter $(LIB_TYPE), lib_nt-ca9))
+        CFLAGS += -D__PLATFORM_NT9852X__
+        
+        ifeq ($(CHIP_TYPE), CHIP_NT98528)
+            CFLAGS += -D_SDK_NT98528_
+            CFLAGS += -D_SDK_MEM_512M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=31
+        else ifeq ($(CHIP_TYPE), CHIP_NT98528_THERMAL)
+            CFLAGS += -D_SDK_NT98528_
+            CFLAGS += -D_SDK_MEM_768M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=48
+        else ifeq ($(CHIP_TYPE), CHIP_NT98529)
+            CFLAGS += -D_SDK_NT98529_
+            CFLAGS += -D_SDK_MEM_768M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=32
+        else ifeq ($(CHIP_TYPE), CHIP_NT98525)
+            CFLAGS += -D_SDK_NT98525_
+            CFLAGS += -D_SDK_MEM_512M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=36
+        else ifeq ($(CHIP_TYPE), CHIP_NT98525_DOME)
+            CFLAGS += -D_SDK_NT98525_
+            CFLAGS += -D_SDK_MEM_512M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=39
+        else ifeq ($(CHIP_TYPE), CHIP_NT98529_M512M)
+            CFLAGS += -D_SDK_NT98529_
+            CFLAGS += -D_SDK_MEM_512M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=40
+        else ifeq ($(CHIP_TYPE), CHIP_NT98528_DOME)
+            CFLAGS += -D_SDK_NT98528_
+            CFLAGS += -D_SDK_MEM_512M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=44
+        else ifeq ($(CHIP_TYPE), CHIP_NT98529_M512M_DOME)
+            CFLAGS += -D_SDK_NT98529_
+            CFLAGS += -D_SDK_MEM_512M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=46
+        else ifeq ($(CHIP_TYPE), CHIP_NT98529_DOME)
+            CFLAGS += -D_SDK_NT98529_
+            CFLAGS += -D_SDK_MEM_768M_
+            CFLAGS += -D_SDK_FLASH_128M_
+            export CHIP_ID ?= __CHIPTYPE__=51
+        endif
+    else ifneq (, $(filter $(LIB_TYPE), lib_nt-ca9-uclibc-8.4.0))
+        CFLAGS += -DBOOST_ASIO_DISABLE_EPOLL
+        CFLAGS += -D__PLATFORM_NT9856X__
+
+        ifeq ($(CHIP_TYPE), CHIP_NT98562)
+            CFLAGS += -D_SDK_NT98562_
+            CFLAGS += -D_SDK_MEM_64M_
+            CFLAGS += -D_SDK_FLASH_64M_
+            export CHIP_ID ?= __CHIPTYPE__=42
+        else ifeq ($(CHIP_TYPE), CHIP_NT98566)
+            CFLAGS += -D_SDK_NT98566_
+            CFLAGS += -D_SDK_MEM_128M_
+            CFLAGS += -D_SDK_FLASH_64M_
+            export CHIP_ID ?= __CHIPTYPE__=43
+        else ifeq ($(CHIP_TYPE), CHIP_NT98566_F16M)
+            CFLAGS += -D_SDK_NT98566_F16M_
+            CFLAGS += -D_SDK_MEM_128M_
+            CFLAGS += -D_SDK_FLASH_16M_
+            export CHIP_ID ?= __CHIPTYPE__=43
+        endif
+    else ifneq (, $(filter $(LIB_TYPE), lib_nt-ca53_aarch64-10.4.0))
+		CFLAGS += -D__PLATFORM_NT9853X__
+
+		ifeq ($(CHIP_TYPE), CHIP_NT98538)
+			CFLAGS += -D_SDK_NT98538_
+			CFLAGS += -D_SDK_MEM_512M_
+			CFLAGS += -D_SDK_FLASH_128M_
+			export CHIP_ID ?= __CHIPTYPE__=54
+		else ifeq ($(CHIP_TYPE), CHIP_NT98539)
+			CFLAGS += -D_SDK_NT98539_
+			CFLAGS += -D_SDK_MEM_1024M_
+			CFLAGS += -D_SDK_FLASH_256M_
+			export CHIP_ID ?= __CHIPTYPE__=53
+		else ifeq ($(CHIP_TYPE), CHIP_NT98539_E8G)
+			CFLAGS += -D_SDK_NT98539_E8G_
+			CFLAGS += -D_SDK_MEM_1024M_
+			CFLAGS += -D_SDK_FLASH_256M_ # EMMC 8GB    256MB        ，       FLASH_256M
+			export CHIP_ID ?= __CHIPTYPE__=55
+		endif
+    endif
+else ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf-7.5.0))
+    ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf-7.5.0))
+        CFLAGS += -D__PLATFORM_AX620__
+        
+        ifeq ($(CHIP_TYPE), CHIP_AX620)
+            CFLAGS += -D_SDK_AX620_
+            CFLAGS += -D_SDK_MEM_1024M_
+            CFLAGS += -D_SDK_FLASH_256M_
+            export CHIP_ID ?= __CHIPTYPE__=45
+        endif
+    endif
+endif
+
+CFLAGS += -D$(CHIP_ID)
+CFLAGS += -D$(CUSTOM)
+CFLAGS += -D_UI_5_0_
+
+ifeq (, $(filter $(LIB_TYPE), lib_nt-ca9-uclibc-8.4.0))
+    CFLAGS += -DUSE_IOSERVICE_POOL
+endif
+
+ifeq ($(CONFIG_PIC_PRIVACY_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_PIC_PRIVACY_
+endif
+
+
+ifeq ($(SUPPOR_STQC_), y)
+    CFLAGS += -D_SUPPOR_CERTIFICATIONS_
+endif
+
+ifeq ($(SUPPORT_SECURE_BOOT), y)
+    CFLAGS += -D_SUPPORT_SECURE_BOOT_
+endif
+
+# SUPPORT FUNCTIONS DEFINE
+CFLAGS += -D_SUPPORT_PARAM_COMPRESS_
+ifeq ($(CONFIG_DEVICE_PARAMENCRYPT_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_PARAM_ENCRYPTION_
+endif
+ifeq ($(CONFIG_DEVICE_UPGRADEENCRYPT_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_UPGRADE_ENCRYPTION_
+endif
+ifeq ($(CONFIG_NETWORK_PROTOCOLENCRYPT_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_PROTOCOL_ENCRYPTION_
+endif
+ifeq ($(CONFIG_NETWORK_P2PPUSH_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_NETWORK_P2PPUSH_
+endif
+ifeq ($(CONFIG_NETWORK_TUTKPUSH_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_NETWORK_TUTKPUSH_
+endif
+ifeq ($(CONFIG_URMETFOCUS_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_URMETFOCUS_
+endif
+ifeq ($(CONFIG_URMETBITRATE_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_URMET_BITRATE_
+endif
+ifeq ($(CONFIG_EVERFOCUSHTTP_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_EVERFOCUS_HTTP_
+endif
+ifeq ($(CONFIG_DEVICE_FTPUPGRADE_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_FTPUPGRADE_
+endif
+ifeq ($(CONFIG_CUSTOMSERVER_IPEYE_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_IPEYE_
+endif
+ifeq ($(CONFIG_DEVICE_4THSTREAM_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_STREAM_FOURTH_
+endif
+ifeq ($(CONFIG_AUTHORIZATION_OPEN), y)
+    CFLAGS += -D_SUPPORT_AUTHORIZATION_
+endif
+ifeq ($(CONFIG_NETWORK_IPV6_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_NETWORK_IPV6_
+endif
+ifeq ($(CONFIG_RSP2P_PROCESS_MODE_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_RSP2P_PROCESS_MODE_
+endif
+
+ifeq ($(SUPPORT_EVENTPUSH),y)
+    CFLAGS += -D_SUPPORT_EVENTPUSH_
+endif
+
+ifeq ($(SUPPORT_CGJ_2DULT),y)
+    CFLAGS += -D_SUPPORT_CGJ_2DULT_
+endif
+
+ifeq ($(SUPPORT_DSENSOR),y)
+    CFLAGS += -D_SUPPORT_DSENSOR_
+endif
+
+ifeq ($(SUPPORT_COMPONENT_UPGRADE),y)
+    CFLAGS += -D_SUPPORT_COMPONENT_UPGRADE_
+endif
+
+ifeq ($(SUPPORT_SYSTEM_MEM_WATCHER),y)
+    CFLAGS += -D_SUPPORT_SYSTEM_MEM_WATCHER_
+endif
+
+ifeq ($(SUPPORT_2D_PRIVACYZONE_CHANGE),y)
+    CFLAGS += -D_SUPPORT_2D_PRIVACYZONE_CHANGE_
+endif
+
+ifeq ($(SUPPORT_SENSOR_MIRRORFLIP),y)
+    CFLAGS += -D_SUPPORT_SENSOR_MIRRORFLIP_
+endif
+
+ifeq ($(CONFIG_NEED_CONVERT_STRUCT_PARAM),y)
+    CFLAGS += -D_NEED_CONVERT_STRUCT_PARAM_
+endif
+
+RSLIB_PATH := $(IPC_PATH)/Rslib
+
+# libRSFocus
+LIB_RSFOCUS := $(RSLIB_ZOOMFOCUS_DIR)/librsfocus
+CFLAGS += -I$(LIB_RSFOCUS)/include
+ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98525_DOME CHIP_NT98528_DOME CHIP_SC379G_128M_DOME CHIP_NT98529_M512M_DOME CHIP_NT98529_DOME))
+    CFLAGS += -D_SUPPORT_RS_FOCUS_
+    LDFLAGS += -L$(LIB_RSFOCUS)/lib/$(LIB_TYPE) -lrsfocus
+endif
+
+# libhal
+LIB_HAL := $(DRIVERLIB_DIR)/devhal
+CFLAGS += -I$(LIB_HAL)/include
+ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCNT9852X -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), SSC339G))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCSC339 -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), SSC369G))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCSC369 -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), SSC335X))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCSC335 -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), SSC327DE))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCSC327 -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), NT98566))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCNT9856X -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), SSC379G))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCSC379G -ldevhal
+else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+    LDFLAGS += -L$(LIB_HAL)/lib/IPCNT9853X -ldevhal
+else
+    LDFLAGS += -L$(LIB_HAL)/lib/$(LIB_TYPE)/$(CPU_TYPE) -ldevhal
+endif
+
+# libsecureinterface
+ifeq ($(SUPPORT_OPTEE_SECURE_STORAGE), y)
+    CFLAGS += -I$(DRIVERLIB_DIR)/secureinterface/include
+
+    ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+        LDFLAGS += -L$(DRIVERLIB_DIR)/secureinterface/lib/IPCNT9853X -lsecureinterface
+    endif
+endif
+
+# libsqlite
+CFLAGS += -I$(OPENSOURCE_COMPONENT_SQLITE_PATH)/$(OSC_SQLITE)/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_SQLITE_PATH)/$(OSC_SQLITE)/libs/$(LIB_TYPE)/libsqlite.a
+
+# fmt
+ifeq ($(CONFIG_RSP2P_PROCESS_MODE_SUPPORT), y)
+    CFLAGS += -I$(OPENSOURCE_COMPONENT_FMT_PATH)/$(OSC_FMT)/include
+    CFLAGS += -I$(OPENSOURCE_COMPONENT_FMT_PATH)/$(OSC_FMT)
+    CFLAGS += -I$(RSP2P_SRC_DIR)/
+    CFLAGS += -DRSP2P_OTHER_GET_DOMAIN
+endif
+ CFLAGS += -I$(RSLIB_SDKCP_DIR)/include
+LDFLAGS += $(RSLIB_SDKCP_DIR)/lib/$(LIB_TYPE)/$(CPU_TYPE)/libsdkcp.a
+
+
+ 
+ifneq (, $(filter $(CONFIG_DEVICE_AUDIODETECTION_SUPPORT) $(CONFIG_DEVICE_INT_V3_SUPPORT), y))
+    ifeq ($(CPU_TYPE), SSC339G)
+        PUBLIC_AI := $(RSLIB_INTELLIGENT_DIR)/libintelligent/lib/$(LIB_TYPE)/SSC339G
+    else ifeq ($(CPU_TYPE), SSC369G)
+        PUBLIC_AI := $(RSLIB_INTELLIGENT_DIR)/libintelligent/lib/$(LIB_TYPE)/SSC369G
+    else ifeq ($(CPU_TYPE), SSC379G)
+        ifeq ($(CHIP), SC379G_THERMAL)
+            PUBLIC_AI := $(RSLIB_INTELLIGENT_DIR)/libintelligent/lib/$(LIB_TYPE)/SSC379G_THERMAL
+        else
+            PUBLIC_AI := $(RSLIB_INTELLIGENT_DIR)/libintelligent/lib/$(LIB_TYPE)/$(CPU_TYPE)
+        endif
+    else ifeq ($(CPU_TYPE), NT98528)
+        PUBLIC_AI := $(RSLIB_INTELLIGENT_DIR)/libintelligent/lib/$(LIB_TYPE)/NT9852X
+    else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+        PUBLIC_AI := $(RSLIB_INTELLIGENT_DIR)/libintelligent/lib/$(LIB_TYPE)/NT9853X
+    else
+        $(error $(shell echo -e "\033[31m CPU_TYPE = $(CPU_TYPE) unrealized \033[0m"))
+    endif
+
+    LDFLAGS += $(PUBLIC_AI)/libintelligent.a
+    LDFLAGS += $(PUBLIC_AI)/libhardcv.a
+
+    ifneq (, $(filter $(CPU_TYPE), SSC339G SSC369G SSC379G))
+        LDFLAGS += $(PUBLIC_AI)/libdla.a
+    else ifneq (, $(filter $(CPU_TYPE), NT98528 NT98538 NT98539))
+        LDFLAGS += $(PUBLIC_AI)/libnt.a
+    else
+        $(error $(shell echo -e "\033[31m CPU_TYPE = $(CPU_TYPE) unrealized \033[0m"))
+    endif
+
+    ifeq ($(CONFIG_DEVICE_AUDIODETECTION_SUPPORT), y)
+        CFLAGS += -D_SUPPORT_AUDIODETECTION_
+        LDFLAGS += $(PUBLIC_AI)/libbcd.a
+    endif
+
+    ifneq (, $(filter $(CPU_TYPE), SSC339G NT98528))
+        ifeq ($(CONFIG_DEVICE_INT_V3_SUPPORT), y)
+            CFLAGS += -D_SUPPORT_INT_V3_
+            LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)/lib/$(LIB_TYPE)/libopencv_video.a
+        endif
+
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)/lib/$(LIB_TYPE)/libopencv_imgcodecs.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)/lib/$(LIB_TYPE)/libopencv_imgproc.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)/lib/$(LIB_TYPE)/libopencv_core.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)/lib/$(LIB_TYPE)/liblibjpeg.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV3)/lib/$(LIB_TYPE)/liblibpng.a
+    else ifneq (, $(filter $(CPU_TYPE), SSC369G SSC379G NT98538 NT98539))
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libopencv_highgui.a
+        
+
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libopencv_imgcodecs.a
+        ifeq ($(CONFIG_DEVICE_INT_V3_SUPPORT), y)
+            CFLAGS += -D_SUPPORT_INT_V3_
+            LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libopencv_video.a
+        endif
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libopencv_imgproc.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libopencv_core.a
+       # LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libzlib.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/liblibjpeg-turbo.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/liblibpng.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/liblibtiff.a
+        #  LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/liblibjasper.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/liblibwebp.a
+        #  LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libquirc.a
+        
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libtegra_hal.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libittnotify.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/libade.a
+        LDFLAGS += $(OPENSOURCE_COMPONENT_OPENCV_PATH)/$(OSC_OPENCV4)/lib/$(LIB_TYPE)/liblibopenjp2.a
+    else
+        $(error $(shell echo -e "\033[31m CPU_TYPE = $(CPU_TYPE) unrealized \033[0m"))
+    endif
+endif
+
+
+ 
+ifneq (, $(filter $(CHIP_TYPE), CHIP_SC30KD_64M))
+    LDFLAGS += $(RSLIB_MEDIA_DIR)/libmedia/lib/$(LIB_TYPE)/$(CPU_TYPE)/libmpp_30kd.a
+else ifneq (, $(filter $(CHIP_TYPE), CHIP_NT98566 CHIP_NT98566_F16M))
+    LDFLAGS += $(RSLIB_MEDIA_DIR)/libmedia/lib/$(LIB_TYPE)/libmpp.a	
+else
+    ifeq ($(SUPPORT_DSENSOR), y)
+        LDFLAGS += $(RSLIB_MEDIA_DIR)/libmedia/lib/$(LIB_TYPE)/NT98529_DSENSOR/libmpp.a
+    else ifeq ($(CONFIG_THERMAL_SUPPORT), y)
+        LDFLAGS += $(RSLIB_MEDIA_DIR)/libmedia/lib/$(LIB_TYPE)/$(CPU_TYPE)_THERMAL/libmpp.a
+    else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+        LDFLAGS += $(RSLIB_MEDIA_DIR)/libmedia/lib/$(LIB_TYPE)/NT98539/libmpp.a
+    else
+        LDFLAGS += $(RSLIB_MEDIA_DIR)/libmedia/lib/$(LIB_TYPE)/$(CPU_TYPE)/libmpp.a
+    endif
+endif
+
+
+# audio3a
+ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+    LDFLAGS += $(RSLIB_INTELLIGENT_DIR)/libaudio3a/lib/$(LIB_TYPE)/NT9852X/libaudio3a.a
+else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+    LDFLAGS += $(RSLIB_INTELLIGENT_DIR)/libaudio3a/lib/$(LIB_TYPE)/NT9853X/libaudio3a.a
+endif
+
+# libfont
+LIB_RSTOOL := $(RSLIB_RSTOOL_DIR)
+CFLAGS += -I$(LIB_RSTOOL)/include
+LDFLAGS += -L$(IPC_PATH)/main/libs/ -lfreetype -lsgtool_freetype-2.7
+
+# librfs
+ifeq ($(CONFIG_VFRAME_RFS_SUPPORT), y)
+    CFLAGS += -DSUPPORT_VE_VIRTUAL_I
+endif
+LIB_RFS := $(RSLIB_RFS_DIR)/librfs/consumer
+
+CFLAGS += -I$(LIB_RFS)/include
+LDFLAGS += $(LIB_RFS)/$(LIB_TYPE)/libhdd.a
+LDFLAGS += $(LIB_RFS)/$(LIB_TYPE)/librfs.a
+
+ifneq (, $(filter $(CPU_TYPE), AX620 SSC339G SSC369G SSC379G NT98525 NT98528 NT98529 NT98529_2_2 NT98566 NT98538 NT98539))
+    LIB_AIRFS := $(RSLIB_RFS_DIR)/libaifs
+    CFLAGS += -I$(LIB_AIRFS)/include
+    LDFLAGS += $(LIB_AIRFS)/$(LIB_TYPE)/libaifs.a
+endif
+
+# libddns
+ifeq ($(CONFIG_NETWORK_DDNS_SUPPORT), y)  
+    CFLAGS += -D_SUPPORT_DDNS_
+    CFLAGS += -I$(CORELIB_DIR)/headeronly_lib/ddns/detail/changeip_ddns
+endif
+
+# support protobuf
+CFLAGS += -I$(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libprotobuf.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libprotobuf-lite.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libprotoc.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libutf8_range.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libutf8_validity.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_crc_cpu_detect.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_private_handle_accessor.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_message.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_conditions.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_pool_urbg.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_strerror.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_bad_any_cast_impl.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_program_name.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_format.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_randen.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_str_format_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_bad_optional_access.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_reflection.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_randen_hwaes.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_bad_variant_access.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_cordz_info.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_usage.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_examine_stack.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_randen_hwaes_impl.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_symbolize.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_synchronization.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_stacktrace.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_status.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_demangle_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_debugging_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_demangle_rust.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_globals.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_die_if_null.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_usage_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_log_sink_set.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_randen_slow.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_hash.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_city.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_graphcycles_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_nullguard.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_seed_material.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_civil_time.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_proto.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_seed_gen_exception.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_throw_delegate.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_cord.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_failure_signal_handler.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_cordz_functions.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_exponential_biased.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_hashtablez_sampler.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_severity.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_seed_sequences.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_time.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_cord_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_int128.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_sink.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_raw_hash_set.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_time_zone.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_strings.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_strings_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_commandlineflag.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_low_level_hash.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_raw_logging_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_cordz_handle.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_commandlineflag_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_entry.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_malloc_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_scoped_set_env.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_config.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_flags.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_periodic_sampler.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_spinlock_wait.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_cordz_sample_token.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_globals.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_distributions.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_marshalling.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_initialize.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_distribution_test_util.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_crc_cord_state.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_flags_parse.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_check_op.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_leak_check.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_random_internal_platform.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_crc32c.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_crc_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_base.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_decode_rust_punycode.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_kernel_timeout_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_fnmatch.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_log_internal_structured_proto.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_poison.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_statusor.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_string_view.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_tracing_internal.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_utf8_for_code_point.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_PROTOBUF_PATH)/$(OSC_PROTOBUF)/libs/$(LIB_TYPE)/libabsl_vlog_config_internal.a
+
+# nandrw
+ifeq ($(CONFIG_DEVICE_FLASHNAND_SUPPORT), y)
+    CFLAGS += -D_SDK_FLASH_NAND_
+endif
+
+# thermal
+ifeq ($(CONFIG_THERMAL_SUPPORT), y)
+    CFLAGS += -I$(RSLIB_THERMAL_DIR)/include
+    ifeq ($(CHIP_TYPE), CHIP_NT98528_THERMAL)
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/libtiny/$(LIB_TYPE)/libthermal.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/libtiny/$(LIB_TYPE)/libirparse.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/libtiny/$(LIB_TYPE)/libirprocess.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/libtiny/$(LIB_TYPE)/libirtemp.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/libtiny/$(LIB_TYPE)/libiruvc.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/libtiny/$(LIB_TYPE)/libusb-1.0.a
+    else ifeq ($(CHIP_TYPE), CHIP_SC379G_THERMAL)
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/librtd/$(LIB_TYPE)/libthermal.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/librtd/$(LIB_TYPE)/libir_fpn.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/librtd/$(LIB_TYPE)/librtd_nuc.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/librtd/$(LIB_TYPE)/librtd_sensor.a
+        LDFLAGS += $(RSLIB_THERMAL_DIR)/librtd/$(LIB_TYPE)/librtd_temp.a
+    endif
+endif
+
+# librsnet/rshkadapter
+ifeq ($(CONFIG_NETWORK_HKPROTOCOL_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_HKPROTOCOL_
+    CFLAGS += -I$(HKPROTOCOL_DIR)/include
+    LDFLAGS += $(HKPROTOCOL_DIR)/lib/$(LIB_TYPE)/librshkadapter.a
+endif
+
+# librsnet/netlibs
+LIB_NETLIBS := $(RSLIB_NETLIBS_DIR)
+ifeq ($(CHIP), SC335X_16M)
+    CFLAGS += -I$(ONVIF_DIR_LITE)/include
+else
+    CFLAGS += -I$(ONVIF_DIR)/include
+endif
+
+CFLAGS += -I$(IPC_PATH)/module/netlib/include
+
+# librsnet/preview
+CFLAGS += -I$(OPENSOURCE_COMPONENT_EVENT_PATH)/$(OSC_EVENT)/include
+#LDFLAGS += $(OPENSOURCE_COMPONENT_EVENT_PATH)/$(OSC_EVENT)/libs/$(LIB_TYPE)/libevent.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_EVENT_PATH)/$(OSC_EVENT)/libs/$(LIB_TYPE)/libevent_core.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_EVENT_PATH)/$(OSC_EVENT)/libs/$(LIB_TYPE)/libevent_extra.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_EVENT_PATH)/$(OSC_EVENT)/libs/$(LIB_TYPE)/libevent_pthreads.a
+
+# curl
+CFLAGS += -I$(OPENSOURCE_COMPONENT_CURL_PATH)/$(OSC_CURL)/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_CURL_PATH)/$(OSC_CURL)/libs/$(LIB_TYPE)/libcurl_$(OSC_SSH2)_$(OSC_OPENSLL).a
+
+# ssh
+CFLAGS += -I$(OPENSOURCE_COMPONENT_SSH2_PATH)/$(OSC_SSH2)/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_SSH2_PATH)/$(OSC_SSH2)/libs/$(LIB_TYPE)/libssh2_$(OSC_OPENSLL).a
+
+# securec
+CFLAGS += -I$(OPENSOURCE_COMPONENT_SECUREC_PATH)/
+LDFLAGS += $(OPENSOURCE_COMPONENT_SECUREC_PATH)/libs/$(LIB_TYPE)/libsecurec.a
+
+# librsnet/onvif
+ifeq ($(CONFIG_NETWORK_ONVIF_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_NETWORK_ONVIF_
+    
+    ifeq ($(CHIP), SC335X_16M)
+        LIB_ONVIF := $(ONVIF_DIR_LITE)
+    else
+        LIB_ONVIF := $(ONVIF_DIR)
+    endif
+    
+    CFLAGS += -I$(LIB_ONVIF)/include
+    LDFLAGS += -Wl,--start-group $(LIB_ONVIF)/lib/$(LIB_TYPE)/libOnvifServer.a \
+				$(LIB_ONVIF)/lib/$(LIB_TYPE)/libalarmQueue.a \
+				$(LIB_ONVIF)/lib/$(LIB_TYPE)/libonvifIpc.a \
+				$(LIB_ONVIF)/lib/$(LIB_TYPE)/libonvifCommon.a \
+				$(LIB_ONVIF)/lib/$(LIB_TYPE)/libsoapserver.a -Wl,--end-group
+endif
+
+# mxml
+CFLAGS += -D_MXML_4_0_4_
+CFLAGS += -I$(OPENSOURCE_COMPONENT_MXML_PATH)/$(OSC_MXML)/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_MXML_PATH)/$(OSC_MXML)/libs/$(LIB_TYPE)/libmxml.a
+
+# zlib
+CFLAGS += -I$(OPENSOURCE_COMPONENT_ZLIB_PATH)/$(OSC_ZLIB)/include
+LDFLAGS += -L$(OPENSOURCE_COMPONENT_ZLIB_PATH)/$(OSC_ZLIB)/libs/$(LIB_TYPE) -lz
+
+# openssl
+CFLAGS += -I$(OPENSOURCE_COMPONENT_OPENSSL_PATH)/$(OSC_OPENSLL)/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_OPENSSL_PATH)/$(OSC_OPENSLL)/libs/$(LIB_TYPE)/libssl.a
+LDFLAGS += $(OPENSOURCE_COMPONENT_OPENSSL_PATH)/$(OSC_OPENSLL)/libs/$(LIB_TYPE)/libcrypto.a
+
+ifeq ($(CONFIG_DEVICE_NOPLUGIN_SUPPORT), y)
+    CFLAGS += -D_SUPPORT_NOPLUGIN_
+    CFLAGS += -DDASH_PLAYBACK
+    #fdk_aac
+    CFLAGS += -I$(OPENSOURCE_COMPONENT_FDK_PATH)/$(OSC_FDK)/include
+    LDFLAGS += $(OPENSOURCE_COMPONENT_FDK_PATH)/$(OSC_FDK)/libs/$(LIB_TYPE)/libfdk-aac.a
+endif
+
+# ffmpeg
+ifeq ($(CONFIG_NEED_FFMPEG_SO), y)
+    CFLAGS += -I$(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)/include
+    
+    ifeq ($(CONFIG_DEVICE_AAC_HANDLE_SUPPORT), y)
+        LDFLAGS += -L$(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)/libs/$(LIB_TYPE) -lmp3lame -lavformat_$(OSC_OPENSLL) -lavcodec_$(OSC_OPENSLL) -lavutil_$(OSC_OPENSLL) -lswresample_$(OSC_OPENSLL)
+    else
+        LDFLAGS += -L$(OPENSOURCE_COMPONENT_FFMPEG_PATH)/$(OSC_FFMPEG)/libs_tailor/$(LIB_TYPE) -lmp3lame -lavformat_$(OSC_OPENSLL) -lavcodec_$(OSC_OPENSLL) -lavutil_$(OSC_OPENSLL) -lswresample_$(OSC_OPENSLL)
+    endif
+endif
+
+# pseudo_rand_bytes
+LDFLAGS += $(OPENSOURCE_COMPONENT_PSEUDO_RAND_BYTES_PATH)/libs/$(LIB_TYPE)/$(OSC_PSEUDO_RAND_BYTES)_$(OSC_OPENSLL).a
+
+# libzoomfocus
+LIB_DF := $(RSLIB_ZOOMFOCUS_DIR)/libzoomfocus
+ifeq (, $(filter $(CPU_TYPE), AX620 NT98566))
+    CFLAGS += -I$(LIB_DF)/include
+    
+    ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+        LDFLAGS += $(LIB_DF)/lib/$(LIB_TYPE)/libzoomfocus.a
+    else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+        LDFLAGS += $(LIB_DF)/lib/$(LIB_TYPE)/NT98539/libzoomfocus.a
+    else
+        LDFLAGS += $(LIB_DF)/lib/$(LIB_TYPE)/$(CPU_TYPE)/libzoomfocus.a
+    endif
+endif
+
+# common_enum
+CFLAGS += -I$(PUBILC_ENUM_DATA_DIR)/pub_ipc_enumdata
+CFLAGS += -I$(PUBILC_ENUM_DATA_DIR)/pub_ipc_nvr_enumdata
+
+# libmetada 
+LIB_MT := $(METADATA_DIR)
+CFLAGS += -I$(LIB_MT)/include
+LDFLAGS += $(LIB_MT)/lib/$(LIB_TYPE)/libmetadata_$(OSC_BOOST)_$(OSC_RAPIDXML).a
+
+# libnetsnmp_dev
+ifeq ($(CONFIG_NETWORK_SNMP_SUPPORT), y)
+CFLAGS += -I$(OPENSOURCE_COMPONENT_SNMP_PATH)/$(OSC_SNMP)/libs/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_SNMP_PATH)/$(OSC_SNMP)/libs/lib/$(LIB_TYPE)/libnetsnmp_boost_1_86_0.a
+endif
+
+# libwpa
+CFLAGS += -I$(OPENSOURCE_COMPONENT_WPA_PATH)/$(OSC_WPA)/lib/include
+LDFLAGS += $(OPENSOURCE_COMPONENT_WPA_PATH)/$(OSC_WPA)/lib/lib/$(LIB_TYPE)/libwpa_boost_1_86_0.a
+
+ 
+ifneq (, $(filter $(CPU_TYPE), SSC327DE))	
+    CFLAGS += -I$(SENSORS_DIR)/MTK/MS327DE/libsensor
+else ifneq (, $(filter $(CPU_TYPE), SSC339G))
+    CFLAGS += -I$(SENSORS_DIR)/MTK/MS33X/libsensor
+else ifneq (, $(filter $(CPU_TYPE), SSC335X))
+    CFLAGS += -I$(SENSORS_DIR)/MTK/MS335/libsensor
+else ifneq (, $(filter $(CPU_TYPE), SSC369G))
+    CFLAGS += -I$(SENSORS_DIR)/MTK/MS369/libsensor
+else ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+    CFLAGS += -I$(SENSORS_DIR)/NOVATEK/NT9852X/libsensor
+else ifneq (, $(filter $(CPU_TYPE), AX620))
+    CFLAGS += -I$(SENSORS_DIR)/AXERA/AX620/libsensor
+else ifneq (, $(filter $(CPU_TYPE), NT98566))
+    CFLAGS += -I$(SENSORS_DIR)/NOVATEK/NT9856X/libsensor
+else ifneq (, $(filter $(CPU_TYPE), SSC379G))
+    CFLAGS += -I$(SENSORS_DIR)/MTK/MS379/libsensor
+else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+    CFLAGS += -I$(SENSORS_DIR)/NOVATEK/NT9853X/libsensor
+endif
+
+LDFLAGS += -L$(MAIN_PATH)/libs/ -lsensor
+LDFLAGS += -pthread -lm -ldl -lrt
+
+# sdk
+ifneq (, $(filter $(CPU_TYPE), SSC339G SSC369G SSC379G))
+    ifeq ($(CPU_TYPE), SSC339G)
+		LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_vpe
+		LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_divp
+	else
+		LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_scl
+	endif
+
+	ifneq (, $(filter $(CONFIG_DEVICE_AUDIODETECTION_SUPPORT) $(CONFIG_DEVICE_INT_V3_SUPPORT), y))
+		LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_vdf
+		LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_ive
+		LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_ipu
+	endif
+
+    LDFLAGS += $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/static/libmi_iqserver.a
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_venc
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_rgn
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_sys
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_ai
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_ao
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_vif
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_shadow
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lAEC_LINUX
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lAPC_LINUX
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_sensor
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lcus3a
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_isp
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_common
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lcam_fs_wrapper
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lcam_os_wrapper
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lmi_disp
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lispalgo
+	LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/dynamic -lfbc_decode
+else ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2 NT98538 NT98539))
+    ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+		PUBLIC_SDK := $(SDK_DIR)/Sdklib/NT9852X/lib
+	else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+		PUBLIC_SDK := $(SDK_DIR)/Sdklib/NT9853X/lib
+	else
+		$(error $(shell echo -e "\033[31m CPU_TYPE = $(CPU_TYPE) unrealized \033[0m"))
+	endif
+
+	ifneq (, $(filter $(CONFIG_DEVICE_AUDIODETECTION_SUPPORT) $(CONFIG_DEVICE_INT_V3_SUPPORT), y))
+		ifneq (, $(filter $(CPU_TYPE), NT98525 NT98528 NT98529 NT98529_2_2))
+			LDFLAGS += $(PUBLIC_SDK)/libvendor_ai2_pub.a
+			LDFLAGS += $(PUBLIC_SDK)/libvendor_ai2.a
+		else ifneq (, $(filter $(CPU_TYPE), NT98538 NT98539))
+			LDFLAGS += $(PUBLIC_SDK)/libvendor_ai3_pub.a
+			LDFLAGS += $(PUBLIC_SDK)/libvendor_ai3.a
+		else
+			$(error $(shell echo -e "\033[31m CPU_TYPE = $(CPU_TYPE) unrealized \033[0m"))
+		endif
+
+		LDFLAGS += $(PUBLIC_SDK)/libprebuilt_ai.a
+		LDFLAGS += $(PUBLIC_SDK)/libvos.a
+	endif
+
+	LDFLAGS += $(PUBLIC_SDK)/libvendor_cv.a
+	LDFLAGS += $(PUBLIC_SDK)/libvendor_isp.a
+	LDFLAGS += $(PUBLIC_SDK)/libhdal.a
+	LDFLAGS += $(PUBLIC_SDK)/libvendor_media.a
+    LDFLAGS += $(PUBLIC_SDK)/libprebuilt_isp.a
+else ifneq (, $(filter $(CPU_TYPE), AX620))
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_venc
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_ivps
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_interpreter
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_run_joint
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lai_kit_release
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_npu_cv_kit
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_mipi
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_sys
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_proton
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_3a
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_interpreter_external
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_nt_ctrl
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_nt_stream
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_audio
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_audio_3a
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -ltinyalsa
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lax_ives
+    LDFLAGS += -L $(SDK_DIR)/Sdklib/$(CPU_TYPE)/lib/ -lsamplerate
+endif
+
+# zbar
+ifeq ($(SUPPORT_ZBAR_QRCODE), y)
+	CFLAGS += -I$(OPENSOURCE_COMPONENT_ZBAR_PATH)/$(OSC_ZBAR)/include
+	LDFLAGS += -L$(OPENSOURCE_COMPONENT_ZBAR_PATH)/$(OSC_ZBAR)/lib/$(LIB_TYPE) -lzbar
+endif

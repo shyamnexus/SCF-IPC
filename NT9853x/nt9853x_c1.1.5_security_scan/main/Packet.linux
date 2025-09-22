@@ -1,0 +1,41 @@
+
+.PHONY : packet
+packet:
+ifeq (,$(wildcard $(TARGET)))
+	$(error $(shell echo -e "$(TARGET) is non-existent ..."));
+endif
+
+	@+make -C $(MAIN_PATH)/packet;
+	@+make -C $(PUBLIC_COMMON_DIR);
+	@$(MAIN_PATH)/cus_config/modify_config.sh;
+	@+make -C $(MAIN_PATH)/sensors;
+	@chmod -R 755 $(MAIN_PATH)/release
+
+ifeq ($(SUPPORT_IMAGES_DOUBLE_BACKUP), y)
+	@chmod -R 755 $(MAIN_PATH)/attach_release
+	@pushd $(MAIN_PATH)/packet/attach_crc/; \
+		./attach_gr.sh $(MAIN_PATH) $(MAIN_PATH)/sw_package/Burning_Image `echo $(BUILDTIME) | awk -F '=' '{print $$2}'`; \
+	popd;
+endif
+
+ifeq ($(RSGDB), y)
+	@sed -i 's/ifconfig /#ifconfig /' $(MAIN_PATH)/release/start_app.sh
+	@sed -i 's/#ulimit /ulimit /' $(MAIN_PATH)/release/start_app.sh
+	@sed -i 's/.\/app_dog.sh /#.\/app_dog.sh /' $(MAIN_PATH)/release/start_app.sh
+	@chmod 755 $(MAIN_PATH)/release/*-gdb
+else
+	@-rm -f $(MAIN_PATH)/release/*-gdb
+	@-rm -f $(MAIN_PATH)/release/core*
+	@chmod -R 755 $(MAIN_PATH)/sw_package
+
+	@pushd sw_package/; \
+		./gr.sh `echo $(BUILDTIME) | awk -F '=' '{print $$2}'` $(MAIN_PATH); \
+	popd;
+
+ifeq ($(SUPPORT_COMPONENT_UPGRADE), y)
+	mv $(MAIN_PATH)/sw_package/Burning_Image/*_OTA $(MAIN_PATH)/sw_package/IPC_Firmware_Upgrade/modeUpgrade/
+	mv $(MAIN_PATH)/sw_package/Burning_Image/ComponentDetectFile_* $(MAIN_PATH)/sw_package/IPC_Firmware_Upgrade/modeUpgrade/
+endif
+endif
+
+	@+make -C $(MAIN_PATH)/packet clean;

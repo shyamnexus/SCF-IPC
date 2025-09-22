@@ -1,0 +1,302 @@
+#!/bin/bash
+
+
+declare +x RSIPC_TOP_DIR
+declare -x RSIPC_TOP_DIR=$PWD
+
+function build_help
+{
+	echo -e "*****************************************************************************************************************************************************************************************************";
+	echo -e "Note:";
+	echo -e "\e[1;31m This script provides functions such as component update, code export and code compilation required for IPC code compilation.\n Please refer to the following steps for operation:\e[0m";
+	echo -e "[Repeat/Optional]\t1.  Call the "clear_environment" instruction to perform the operation of clearing global environment variables. ";
+	echo -e "[Repeat/Required]\t2.  Call the attach_environment directive to perform the operation of setting global environment variables.\n \t \t \t    such as chip type, customer serial number, compilation date, and product category.  <E.x> attach_environment NT98562 23 210726 GP ";
+	echo -e "[Repeat/Optional]\t3.  Call the "show_environment" instruction to perform the query operation of global environment variables. ";
+	echo -e "[Repeat/Optional]\t4.  Call the "build_release" instruction to perform code compilation and encapsulation operations.\n \t \t \t    the attach_environment instruction must be executed in advance to set the global environment variables. ";
+	echo -e "[Repeat/Optional]\t5.  Call the "build_debug" When performing code compilation and debugging operations with instructions.\n \t \t \t    the attach_environment instruction must be executed in advance to set global environment variables. ";
+	echo -e "[Repeat/Optional]\t6.  To perform the code clearing compilation operation by calling the build_clear directive.\n \t \t \t    the attach_environment directive must be executed in advance to set the global environment variables. ";
+	echo -e "[Repeat/Optional]\t7.  To perform code packet operations by calling the build_packet instruction.\n \t \t \t    the attach_environment instruction must be executed in advance to set the global environment variables. ";
+	echo -e "[Repeat/Optional]\t8.  When calling the build_publish directive to operate on the code release version.\n \t \t \t    the attach_environment directive must be executed in advance to set the global environment variables. ";
+	echo -e "[Repeat/Optional]\t9.  To compile and generate readproducttype andwriteproducttype by calling the build_readandwriteproducttype directive..\n \t \t \t    the attach_environment directive must be executed in advance to set the global environment variables. ";
+	echo -e "[Repeat/Optional]\t10. Call the "show_compile_chip" instruction to perform the query operation of compiling the chip name. ";
+	echo -e "[Repeat/Optional]\t11. To perform the query operation of compiling each variable by calling the print_compile_option instruction.\n \t \t \t    the attach_environment instruction must be executed in advance to set the global environment variables. ";
+	echo -e "[Repeat/Optional]\t12. Call the build_help instruction to perform the instruction query operation. ";
+	echo -e "[Repeat/Optional]\t13. To perform code compilation and debugging operations by calling the build_scan_debug instruction.\n \t \t \t    the attach_environment instruction must be executed in advance to set the global environment variables. ";
+	echo -e "*****************************************************************************************************************************************************************************************************";
+}
+
+export -f build_help
+
+function build_release
+{
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CHIP"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CHIP ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CUSTOM"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CUSTOM ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_DATE"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_DATE ... \e[0m";
+		return;
+	fi
+
+	touch $RSIPC_TOP_DIR/../module/mainthread/mainthread.cpp
+	if [ ! -d $RSIPC_TOP_DIR/release ];then \
+		mkdir -p $RSIPC_TOP_DIR/release; \
+	fi
+	if [ ! -d $RSIPC_TOP_DIR/libs ];then \
+		mkdir -p $RSIPC_TOP_DIR/libs; \
+	fi
+	if [ ! -d $RSIPC_TOP_DIR/object ];then \
+		mkdir -p $RSIPC_TOP_DIR/object; \
+	fi
+
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	pushd $IPC_PATH/main; \
+		make CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM -j8; make packet CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM BUILD_DATE=$RSIPC_COMPILE_DATE PRODUCT_CATEGORY=$RSIPC_PRODUCT_CATEGORY; \
+	popd;
+	declare +x IPC_PATH
+}
+
+export -f build_release
+
+function build_debug
+{
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CHIP"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CHIP ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CUSTOM"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CUSTOM ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_DATE"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_DATE ... \e[0m";
+		return;
+	fi
+
+	touch $RSIPC_TOP_DIR/../module/mainthread/mainthread.cpp
+	if [ ! -d $RSIPC_TOP_DIR/release ];then \
+		mkdir -p $RSIPC_TOP_DIR/release; \
+	fi
+	if [ ! -d $RSIPC_TOP_DIR/libs ];then \
+		mkdir -p $RSIPC_TOP_DIR/libs; \
+	fi
+	if [ ! -d $RSIPC_TOP_DIR/object ];then \
+		mkdir -p $RSIPC_TOP_DIR/object; \
+	fi
+
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	pushd $IPC_PATH/main; \
+		make CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM RSGDB=y -j8; make packet CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM  BUILD_DATE=$RSIPC_COMPILE_DATE PRODUCT_CATEGORY=$RSIPC_PRODUCT_CATEGORY RSGDB=y; \
+	popd;
+	declare +x IPC_PATH
+}
+
+export -f build_debug
+
+function build_scan_debug
+{
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CHIP"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CHIP ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CUSTOM"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CUSTOM ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_DATE"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_DATE ... \e[0m";
+		return;
+	fi
+
+	touch $RSIPC_TOP_DIR/../module/mainthread/mainthread.cpp
+	if [ ! -d $RSIPC_TOP_DIR/release ];then \
+		mkdir -p $RSIPC_TOP_DIR/release; \
+	fi
+	if [ ! -d $RSIPC_TOP_DIR/libs ];then \
+		mkdir -p $RSIPC_TOP_DIR/libs; \
+	fi
+	if [ ! -d $RSIPC_TOP_DIR/object ];then \
+		mkdir -p $RSIPC_TOP_DIR/object; \
+	fi
+
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	pushd $IPC_PATH/main; \
+		make CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM RSGDB=y SCAN_GDB=y -j4; make packet CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM  BUILD_DATE=$RSIPC_COMPILE_DATE PRODUCT_CATEGORY=$RSIPC_PRODUCT_CATEGORY RSGDB=y SCAN_GDB=y; \
+	popd;
+	declare +x IPC_PATH
+}
+
+export -f build_scan_debug
+
+function build_clear
+{
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	pushd $IPC_PATH/main; \
+		make clean; \
+	popd;
+	declare +x IPC_PATH
+}
+
+export -f build_clear
+
+function build_packet
+{
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CHIP"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CHIP ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CUSTOM"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CUSTOM ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_DATE"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_DATE ... \e[0m";
+		return;
+	fi
+
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	pushd $IPC_PATH/main; \
+		make packet CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM BUILD_DATE=$RSIPC_COMPILE_DATE PRODUCT_CATEGORY=$RSIPC_PRODUCT_CATEGORY; \
+	popd;
+	declare +x IPC_PATH
+}
+
+export -f build_packet
+
+function build_publish
+{
+	ccache -c;ccache -C
+	build_clear
+	build_release
+}
+
+export -f build_publish
+
+function build_readandwriteproducttype
+{
+	if [ -z "`export | grep "RSIPC_COMPILE_CHIP"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CHIP ... \e[0m";
+		return;
+	fi
+
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	declare -x PRODUCTTYPE_PATH=$RSIPC_TOP_DIR/../tools/producttype
+	pushd $PRODUCTTYPE_PATH > /dev/null; \
+        make clean CHIP=$RSIPC_COMPILE_CHIP; make CHIP=$RSIPC_COMPILE_CHIP -j8; \
+	popd > /dev/null;
+	declare +x PRODUCTTYPE_PATH
+	declare +x IPC_PATH
+}
+
+export -f build_readandwriteproducttype
+
+function attach_environment
+{
+	if [ "$RSIPC_TOP_DIR" != "$PWD" ];then
+		echo -e "\t\e[1;33m please move to \e[1;31m $RSIPC_TOP_DIR \e[1;33m to compile ... \e[0m";
+		return;
+	fi
+
+	if [ -z $1 ];then
+		echo -e "\t\e[1;32m please specify the chip type to compile ... \e[0m";
+		return;
+	fi
+
+	if [ -z $2 ];then
+		echo -e "\t\e[1;33m please specify the custom index to compile ... \e[0m";
+		return;
+	fi
+
+	if [ -z $3 ];then
+		echo -e "\t\e[1;33m please specify the build date to compile ... \e[0m";
+		return;
+	fi
+
+	export RSIPC_COMPILE_CHIP=$1
+	export RSIPC_COMPILE_CUSTOM=_IE_CUSTOMER_=$2
+	export RSIPC_COMPILE_DATE=$3
+	export RSIPC_PRODUCT_CATEGORY=$4
+	
+	if [ -z $4 ];then
+		echo -e "\t\e[1;33m no specify the product category, default GP ... \e[0m";
+		RSIPC_PRODUCT_CATEGORY=GP
+	fi
+}
+
+export -f attach_environment
+
+function clear_environment
+{
+	unset RSIPC_COMPILE_CODE
+	unset RSIPC_COMPILE_CHIP
+	unset RSIPC_COMPILE_CUSTOM
+	unset RSIPC_COMPILE_DATE
+	unset RSIPC_PRODUCT_CATEGORY
+}
+
+export -f clear_environment
+
+function show_environment
+{
+	echo -e "\t\e[1;33m environment attached \$RSIPC_COMPILE_CHIP = $RSIPC_COMPILE_CHIP \e[0m";
+	echo -e "\t\e[1;33m environment attached \$RSIPC_COMPILE_CUSTOM = $RSIPC_COMPILE_CUSTOM \e[0m";
+	echo -e "\t\e[1;33m environment attached \$RSIPC_COMPILE_DATE = $RSIPC_COMPILE_DATE \e[0m";
+	echo -e "\t\e[1;33m environment attached \$RSIPC_PRODUCT_CATEGORY = $RSIPC_PRODUCT_CATEGORY \e[0m";
+} 
+
+export -f show_environment
+
+function print_compile_option
+{
+	if [ -z "`export | grep "RSIPC_COMPILE_CHIP"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CHIP ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_CUSTOM"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_CUSTOM ... \e[0m";
+		return;
+	fi
+
+	if [ -z "`export | grep "RSIPC_COMPILE_DATE"`" ]; then
+		echo -e "\t\e[1;31m please execute \"attach_environment\" to specify \$RSIPC_COMPILE_DATE ... \e[0m";
+		return;
+	fi
+	
+	declare -x IPC_PATH=$RSIPC_TOP_DIR/..
+	pushd $IPC_PATH/main; \
+		make print CHIP=$RSIPC_COMPILE_CHIP CUSTOM=$RSIPC_COMPILE_CUSTOM;
+	popd;
+	declare +x IPC_PATH
+}
+
+export -f print_compile_option
+
+function show_compile_chip
+{
+	echo -e "\e[1;33m ************************************************* COMPILE CHIP INFORMATION ************************************** \e[0m";
+	echo -e "\e[1;33m HISILICON PLATFORM: HI3516D HI3516D_32M HI3516D_HK HI3516C HI3516C_32M HI3519 HI3519_256M_M HI3519_32M HI3519_32M_M256M HI3516CV500 HI3516DV300 HI3516DV300_DOME HI3519AV100 HI3516EV200 HI3516EV300 HI3516EV200_HOME \e[0m";
+	echo -e "\e[1;33m MTK PLATFORM: CH256_16M CH256 CH226_16M CH226 CH226_16M_CARD SC329Q_128M SC327DE_128M SC339G_128M SC338G_128M SC338Q_64M SC335X_128M SC30KQ_128M SC335X_16M SC335X_128M_HOME SC379G_THERMAL SC379G_128M_DOME \e[0m";
+	echo -e "\e[1;33m NT PLATFORM: NT98528 NT98529 NT98525 NT98525_DOME NT98528_DOME NT98529_M512M NT98566_F16M NT98566 NT98529_M512M_DOME NT98529_DOME NT98538 NT98539 NT98539_E8G \e[0m";
+	echo -e "\e[1;33m ****************************************************************************************************************** \e[0m";
+}
+
+export -f show_compile_chip
+
+build_help;

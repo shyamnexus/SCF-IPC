@@ -1,0 +1,10 @@
+{
+	"relation":[
+		{
+			"chip_type":"NT98529",
+			"support_sensor":[
+				"SC500AI_SLAVE"
+			]
+		}
+	]
+}

@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "array": "cpp",
+        "functional": "cpp",
+        "memory": "cpp",
+        "tuple": "cpp",
+        "type_traits": "cpp",
+        "utility": "cpp"
+    },
+    "C_Cpp.dimInactiveRegions": false
+}

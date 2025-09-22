@@ -1,0 +1,138 @@
+##############################################################################
+# Define cross compiler
+ifneq (, $(filter $(CHIP), SC329Q_128M))
+export CROSS_COMPILE?=arm-linux-gnueabihf-
+else ifneq (, $(filter $(CHIP), SC339G_128M SC338G_128M SC338Q_64M SC30KQ_128M SC30KD_64M))
+export CROSS_COMPILE?=arm-linux-gnueabihf-9.1.0-
+else ifneq (, $(filter $(CHIP), SC369G_128M))
+export CROSS_COMPILE?=aarch64-linux-gnu-sigmastar-10.2.1-
+else ifneq (, $(filter $(CHIP), NT98528 NT98529 NT98525 NT98525_DOME NT98528_DOME NT98528_THERMAL NT98529_M512M NT98529_M512M_DOME NT98529_DSENSOR NT98529_DOME))
+export CROSS_COMPILE?=arm-ca9-linux-gnueabihf-
+else ifneq (, $(filter $(CHIP), AX620))
+export CROSS_COMPILE?=arm-linux-gnueabihf-7.5.0-
+else ifneq (, $(filter $(CHIP), NT98566 NT98566_F16M))
+export CROSS_COMPILE?=arm-ca9-linux-uclibcgnueabihf-8.4.0-
+else ifneq (, $(filter $(CHIP), SC379G_128M_DOME SC379G_THERMAL))
+export CROSS_COMPILE?=arm-linux-gnueabihf-sigmastar-11.1.0-
+else ifneq (, $(filter $(CHIP), NT98538 NT98539 NT98539_E8G))
+export CROSS_COMPILE?=aarch64-ca53-linux-gnu-10.4.0-
+else
+$(error CROSS_COMPILE not defined! Please check!)
+endif
+
+export CC:=$(CROSS_COMPILE)gcc
+export CXX:=$(shell command -V ccache >/dev/null 2>&1 && echo "ccache $(CROSS_COMPILE)g++" || echo "$(CROSS_COMPILE)g++")
+export CPP:=$(CC) -E
+export LD:=$(CROSS_COMPILE)ld
+export AS:=$(CROSS_COMPILE)as
+export STRIP:=$(CROSS_COMPILE)strip
+
+##############################################################################
+# Define libs type
+ifneq (, $(filter $(CHIP), SC329Q_128M))
+export LIB_TYPE?=lib_gnueabihf
+else ifneq (, $(filter $(CHIP), SC339G_128M SC338G_128M SC338Q_64M SC30KQ_128M SC30KD_64M))
+export LIB_TYPE?=lib_gnueabihf-9.1.0
+else ifneq (, $(filter $(CHIP), SC369G_128M))
+export LIB_TYPE?=lib_gnu-sigmastar-10.2.1
+else ifneq (, $(filter $(CHIP), SC327DE_128M))
+export LIB_TYPE?=lib_uclibcgnueabihf
+else ifneq (, $(filter $(CHIP), SC335X_128M SC335X_16M))
+export LIB_TYPE?=lib_uclibcgnueabihf-uclibc1.0.31
+else ifneq (, $(filter $(CHIP), NT98528 NT98529 NT98525 NT98525_DOME NT98528_DOME NT98528_THERMAL NT98529_M512M NT98529_M512M_DOME NT98529_DSENSOR NT98529_DOME))
+export LIB_TYPE?=lib_nt-ca9
+else ifneq (, $(filter $(CHIP), AX620))
+export LIB_TYPE?=lib_gnueabihf-7.5.0
+else ifneq (, $(filter $(CHIP), NT98566 NT98566_F16M))
+export LIB_TYPE?=lib_nt-ca9-uclibc-8.4.0
+else ifneq (, $(filter $(CHIP), SC379G_128M_DOME SC379G_THERMAL))
+export LIB_TYPE?=lib_gnueabihf-11.1.0
+else ifneq (, $(filter $(CHIP), NT98538 NT98539 NT98539_E8G))
+export LIB_TYPE?=lib_nt-ca53_aarch64-10.4.0
+else
+$(error LIB_TYPE not defined! Please check!)
+endif
+
+##############################################################################
+# Define cpu type
+ifneq (, $(filter $(CHIP), SC329Q_128M))
+export CPU_TYPE?=SSC329Q
+else ifneq (, $(filter $(CHIP), SC339G_128M SC338G_128M SC338Q_64M SC30KQ_128M SC30KD_64M))
+export CPU_TYPE?=SSC339G
+else ifneq (, $(filter $(CHIP), SC369G_128M))
+export CPU_TYPE?=SSC369G
+else ifneq (, $(filter $(CHIP), SC327DE_128M))
+export CPU_TYPE?=SSC327DE
+else ifneq (, $(filter $(CHIP), SC335X_128M SC335X_16M))
+export CPU_TYPE?=SSC335X
+else ifneq (, $(filter $(CHIP), NT98525 NT98525_DOME))
+export CPU_TYPE?=NT98525
+else ifneq (, $(filter $(CHIP), NT98528 NT98528_DOME NT98528_THERMAL))
+export CPU_TYPE?=NT98528
+else ifneq (, $(filter $(CHIP), NT98529 NT98529_DSENSOR NT98529_DOME))
+export CPU_TYPE?=NT98529
+else ifneq (, $(filter $(CHIP), NT98529_M512M NT98529_M512M_DOME))
+export CPU_TYPE?=NT98529_2_2
+else ifneq (, $(filter $(CHIP), AX620))
+export CPU_TYPE?=AX620
+else ifneq (, $(filter $(CHIP), NT98566 NT98566_F16M))
+export CPU_TYPE?=NT98566
+else ifneq (, $(filter $(CHIP), SC379G_128M_DOME SC379G_THERMAL))
+export CPU_TYPE?=SSC379G
+else ifneq (, $(filter $(CHIP), NT98538))
+export CPU_TYPE?=NT98538
+else ifneq (, $(filter $(CHIP), NT98539 NT98539_E8G))
+export CPU_TYPE?=NT98539
+else
+$(error CPU_TYPE not defined! Please check!)
+endif
+
+##############################################################################
+# Define chip type
+ifneq (, $(filter $(CHIP), NT98529 NT98529_DSENSOR))
+export CHIP_TYPE?=CHIP_NT98529
+else
+export CHIP_TYPE?=CHIP_$(CHIP)
+endif
+
+ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf lib_gnueabihf-9.1.0 lib_uclibcgnueabihf lib_uclibcgnueabihf-uclibc1.0.31 lib_gnueabihf-11.1.0))
+CFLAGS += -march=armv7-a -DARCH_ARM_V7
+ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf-9.1.0 lib_uclibcgnueabihf-uclibc1.0.31 lib_gnueabihf-11.1.0))
+CFLAGS += -Wno-psabi -Wno-attributes
+endif
+else ifneq (, $(filter $(LIB_TYPE), lib_gnu-sigmastar-10.2.1))
+CFLAGS += -march=armv8-a -DARCH_ARM_V8 -Wno-psabi -Wno-attributes -Wno-free-nonheap-object
+else ifneq (, $(filter $(LIB_TYPE), lib_nt-ca9))
+CFLAGS += -march=armv7-a -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -ftree-vectorize -fno-builtin -fno-common -Wformat=1 -DARCH_ARM_V7
+CFLAGS += -Wno-psabi
+else ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf-7.5.0))
+CFLAGS += -march=armv7-a -DARCH_ARM_V7
+CFLAGS += -Wno-psabi
+else ifneq (, $(filter $(LIB_TYPE), lib_nt-ca9-uclibc-8.4.0))
+CFLAGS += -march=armv7-a -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -ftree-vectorize -fno-builtin -fno-common -Wformat=1 -D_BSP_NA51089_ -DARCH_ARM_V7
+CFLAGS += -Wno-psabi
+endif
+
+ifneq (, $(filter $(LIB_TYPE), lib_gnueabihf lib_gnueabihf-9.1.0 lib_gnu-sigmastar-10.2.1 lib_gnueabihf-11.1.0))
+CFLAGS += -fstack-protector-all
+else ifneq (, $(filter $(LIB_TYPE), lib_uclibcgnueabihf lib_uclibcgnueabihf-uclibc1.0.31 lib_gnueabihf-7.5.0 lib_nt-ca53_aarch64-10.4.0))
+CFLAGS += -fstack-protector-strong
+endif
+
+ifneq (, $(filter $(LIB_TYPE),  lib_gnueabihf-11.1.0))
+CFLAGS += -Wno-free-nonheap-object
+CFLAGS += -Wno-return-local-addr
+CFLAGS += -Wno-register
+#CFLAGS += -Wno-return-type
+endif
+
+ifneq (, $(filter $(LIB_TYPE),  lib_nt-ca53_aarch64-10.4.0))
+CFLAGS += -fPIC -ffunction-sections -fdata-sections  -march=armv8-a -DARCH_ARM_V8 -mtune=cortex-a53 -ftree-vectorize -fno-builtin -fno-common -Wformat=1  -D_BSP_NS02302_ -D_NVT_IPC_SDK_
+endif
+##############################################################################
+#Default char is signed char
+#CFLAGS += -fsigned-char
+CFLAGS += -Wno-error=deprecated-declarations -Wno-deprecated-declarations
+
+export 339G_FISHEYE?=$(FISHEYE)
+
